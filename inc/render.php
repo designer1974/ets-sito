@@ -1,0 +1,170 @@
+<?php
+/* Disegna la pagina a partire dai contenuti. In modalità $E (editor) aggiunge i riferimenti per modificare ogni elemento. */
+declare(strict_types=1);
+
+final class Page {
+    public function __construct(private array $S, private bool $E) {}
+
+    private function style($v): string {
+        if (!is_array($v) || empty($v['s']) || !is_array($v['s'])) return '';
+        $s = $v['s']; $o = '';
+        if (isset($s['size'])) $o .= 'font-size:calc(1em*' . max(50, min(220, (int)$s['size'])) / 100 . ');--fs:' . max(50, min(220, (int)$s['size'])) / 100 . ';';
+        if ($c = col($s['color'] ?? '')) $o .= "color:$c;";
+        if (isset(FONTS[$s['font'] ?? ''])) $o .= 'font-family:' . FONTS[$s['font']] . ';';
+        if (in_array($s['align'] ?? '', ['left', 'center', 'right'], true)) $o .= "text-align:{$s['align']};";
+        if (isset($s['bold'])) $o .= 'font-weight:' . ($s['bold'] ? 750 : 400) . ';';
+        if (!empty($s['italic'])) $o .= 'font-style:italic;';
+        return $o;
+    }
+    /* testo modificabile */
+    private function t(string $tag, $v, string $path, string $cls = ''): string {
+        $x = tv($v); $st = $this->style($v);
+        if ($x === '' && !$this->E) return '';
+        $in = $st ? '<span class="fx" style="' . h($st) . '">' . nl2br(h($x), false) . '</span>' : nl2br(h($x), false);
+        // l'allineamento vale sul blocco, il resto sul testo
+        $al = is_array($v) && in_array($v['s']['align'] ?? '', ['left', 'center', 'right'], true) ? ' style="text-align:' . $v['s']['align'] . '"' : '';
+        return "<$tag" . ($cls ? " class=\"$cls\"" : '') . $al . ($this->E ? ' data-e="' . h($path) . '"' : '') . ">$in</$tag>";
+    }
+    private function link(array $l, string $path, string $cls): string {
+        $u = href($l['href'] ?? '#'); $x = str_starts_with($u, 'http') ? ' target="_blank" rel="noopener"' : '';
+        if (tv($l['text'] ?? '') === '' && !$this->E) return '';
+        return '<a class="' . $cls . '" href="' . h($u) . "\"$x" . ($this->E ? ' data-l="' . h($path) . '"' : '') . '>' . $this->t('span', $l['text'] ?? '', "$path.text") . '</a>';
+    }
+    private function pic($v, string $path, string $alt, string $cls = ''): string {
+        $u = img($v); if (!$u && !$this->E) return '';
+        $d = $u ? @getimagesize(ROOT . '/' . $u) : false;
+        $wh = $d ? " width=\"{$d[0]}\" height=\"{$d[1]}\"" : '';
+        $im = $u ? '<img src="' . h($u) . '" alt="' . h($alt) . "\"$wh loading=\"lazy\" decoding=\"async\">" : '<span class="nopic">Tocca per aggiungere una foto</span>';
+        return '<div class="pic ' . $cls . '"' . ($this->E ? ' data-img="' . h($path) . '"' : '') . ">$im</div>";
+    }
+    private function list(string $path): string { return $this->E ? ' data-list="' . h($path) . '"' : ''; }
+    private function it(int $k): string { return $this->E ? " data-i=\"$k\"" : ''; }
+
+    public function vars(): string {
+        $t = $this->S['theme'] ?? [];
+        $p = col($t['primary'] ?? '', '#1b7016'); $a = col($t['accent'] ?? '', '#ffe500'); $d = col($t['dark'] ?? '', '#030b44');
+        return "--p:$p;--p-ink:" . ink($p) . ";--a:$a;--a-ink:" . ink($a) . ";--d:$d;--soft:" . col($t['soft'] ?? '', '#edf4f8')
+            . ';--fh:' . (FONTS[$t['head'] ?? ''] ?? FONTS['archivo']) . ';--fb:' . (FONTS[$t['body'] ?? ''] ?? FONTS['figtree'])
+            . ';--k:' . max(80, min(130, (int)($t['size'] ?? 100))) / 100;
+    }
+    public function html(): string { return $this->header() . '<main id="main">' . $this->hero() . $this->sections() . '</main>' . $this->footer(); }
+
+    private function header(): string {
+        $H = $this->S['header']; $n = '';
+        foreach (array_values($H['links'] ?? []) as $k => $l) $n .= '<li' . $this->it($k) . '>' . $this->link($l, "header.links.$k", 'nl') . '</li>';
+        return '<header class="top"><a class="brand" href="/" aria-label="ETS Srls, inizio pagina">' . $this->pic($H['logo'] ?? '', 'header.logo', 'ETS Srls', 'logo') . '</a>'
+            . '<button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"></span><span class="bt">Menu</span></button>'
+            . '<nav id="menu" aria-label="Menu principale"><ul' . $this->list('header.links') . ">$n</ul>" . $this->link($H['cta'] ?? [], 'header.cta', 'btn solid') . '</nav></header>';
+    }
+    private function hero(): string {
+        $H = $this->S['hero']; $m = $H['mode'] ?? 'photo'; $bg = '';
+        $sl = array_values(array_filter(array_map('img', $H['slides'] ?? [])));
+        if ($m === 'video' && img($H['video'] ?? '')) {
+            $bg = '<video autoplay muted loop playsinline preload="metadata" poster="' . h(img($H['poster'] ?? '')) . '"><source src="' . h(img($H['video'])) . '"></video>';
+        } elseif ($m === 'slider' && $sl) {
+            foreach ($sl as $k => $u) $bg .= '<img class="slide' . ($k ? '' : ' on') . '" ' . ($k && !$this->E ? 'data-src' : 'src') . '="' . h($u) . '" alt=""' . ($k ? '' : ' fetchpriority="high"') . '>';
+        } elseif ($u = img($H['photo'] ?? '')) $bg = '<img class="slide on" src="' . h($u) . '" alt="" fetchpriority="high">';
+        $sh = max(0, min(90, (int)($H['shade'] ?? 50))) / 100; $n = count($sl);
+        $dots = '';
+        if ($m === 'slider' && $n > 1) { for ($k = 0; $k < $n; $k++) $dots .= '<button type="button" aria-label="Foto ' . ($k + 1) . " di $n\"" . ($k ? '' : ' aria-current="true"') . '></button>'; $dots = "<div class=\"dots\">$dots</div>"; }
+        $pause = ($m === 'video' || $dots) ? '<button class="pause" type="button" aria-pressed="false" aria-label="Ferma lo sfondo in movimento"></button>' : '';
+        return '<section class="hero" id="inizio" style="--sh:' . $sh . '" data-seconds="' . max(3, min(20, (int)($H['seconds'] ?? 6))) . '"' . ($this->E ? ' data-hero' : '') . '><div class="bg" aria-hidden="true">' . $bg . '</div><div class="in">'
+            . $this->t('h1', $H['title'] ?? '', 'hero.title') . $this->t('p', $H['text'] ?? '', 'hero.text', 'lead')
+            . '<div class="ctas">' . $this->link($H['cta'] ?? [], 'hero.cta', 'btn sun') . $this->link($H['cta2'] ?? [], 'hero.cta2', 'btn line') . '</div></div><div class="ctl">' . $dots . $pause . '</div></section>';
+    }
+    private function sections(): string {
+        $o = '';
+        foreach (array_values($this->S['sections'] ?? []) as $n => $s) {
+            $on = !empty($s['on']); if (!$on && !$this->E) continue;
+            $ty = $s['type'] ?? ''; $m = "s_$ty"; if (!method_exists($this, $m)) continue;
+            $bg = col($s['bg'] ?? '', '#ffffff'); $P = "sections.$n";
+            $o .= '<section class="sec s-' . $ty . ($on ? '' : ' off') . (ink($bg) === '#ffffff' ? ' on-dark' : '') . '" id="' . h(preg_replace('/[^a-z0-9-]/', '', $s['anchor'] ?? "sezione-$n")) . '" style="--bg:' . $bg . ';--ink:' . ink($bg) . '"' . ($this->E ? " data-s=\"$n\"" : '') . '><div class="wrap">' . $this->$m($s, $P) . '</div></section>';
+        }
+        return $o;
+    }
+    private function heading(array $s, string $P): string {
+        return '<div class="hd">' . $this->t('h2', $s['title'] ?? '', "$P.title") . $this->t('p', $s['text'] ?? '', "$P.text", 'lead') . '</div>';
+    }
+    private function s_stats(array $s, string $P): string {
+        $o = ''; foreach (array_values($s['items'] ?? []) as $k => $i) $o .= '<li' . $this->it($k) . '>' . $this->t('strong', $i['n'] ?? '', "$P.items.$k.n") . $this->t('span', $i['text'] ?? '', "$P.items.$k.text") . '</li>';
+        return '<ul class="stats"' . $this->list("$P.items") . ">$o</ul>";
+    }
+    private function s_about(array $s, string $P): string {
+        $o = ''; foreach (array_values($s['items'] ?? []) as $k => $i) $o .= '<li' . $this->it($k) . '>' . $this->t('h3', $i['title'] ?? '', "$P.items.$k.title") . $this->t('p', $i['text'] ?? '', "$P.items.$k.text") . '</li>';
+        return '<div class="duo"><div>' . $this->heading($s, $P) . '</div>' . $this->pic($s['image'] ?? '', "$P.image", $s['alt'] ?? tv($s['title'] ?? ''), 'cut') . '</div>'
+            . ($o || $this->E ? '<ul class="two"' . $this->list("$P.items") . ">$o</ul>" : '');
+    }
+    private function s_services(array $s, string $P): string {
+        $o = ''; foreach (array_values($s['items'] ?? []) as $k => $i) $o .= '<li' . $this->it($k) . '>' . $this->pic($i['image'] ?? '', "$P.items.$k.image", $i['alt'] ?? tv($i['title'] ?? '')) . $this->t('h3', $i['title'] ?? '', "$P.items.$k.title") . $this->t('p', $i['text'] ?? '', "$P.items.$k.text") . '</li>';
+        return $this->heading($s, $P) . '<ul class="svc"' . $this->list("$P.items") . ">$o</ul>";
+    }
+    private function s_audience(array $s, string $P): string {
+        $o = ''; foreach (array_values($s['items'] ?? []) as $k => $i) $o .= '<li' . $this->it($k) . '>' . $this->t('h3', $i['title'] ?? '', "$P.items.$k.title") . $this->t('p', $i['text'] ?? '', "$P.items.$k.text") . '</li>';
+        return '<div class="aud"><div>' . $this->heading($s, $P) . $this->t('p', $s['note'] ?? '', "$P.note", 'note') . '</div><ul' . $this->list("$P.items") . ">$o</ul></div>";
+    }
+    private function s_faq(array $s, string $P): string {
+        $o = ''; foreach (array_values($s['items'] ?? []) as $k => $i) {
+            $q = $this->t('span', $i['title'] ?? '', "$P.items.$k.title"); $a = $this->t('p', $i['text'] ?? '', "$P.items.$k.text");
+            $o .= '<li' . $this->it($k) . '>' . ($this->E ? "<div class=\"qa\"><div class=\"q\">$q</div>$a</div>" : '<details' . ($k ? '' : ' open') . "><summary class=\"q\">$q</summary>$a</details>") . '</li>';
+        }
+        return '<div class="faq">' . $this->heading($s, $P) . '<ul' . $this->list("$P.items") . ">$o</ul></div>";
+    }
+    private function s_reviews(array $s, string $P): string {
+        $o = ''; foreach (array_values($s['items'] ?? []) as $k => $i) $o .= '<li' . $this->it($k) . '><blockquote>' . $this->t('p', $i['text'] ?? '', "$P.items.$k.text") . '</blockquote>' . $this->t('cite', $i['name'] ?? '', "$P.items.$k.name") . '</li>';
+        return $this->heading($s, $P) . '<ul class="rev"' . $this->list("$P.items") . ">$o</ul>";
+    }
+    private function s_gallery(array $s, string $P): string {
+        $o = ''; foreach (array_values($s['items'] ?? []) as $k => $i) $o .= '<li' . $this->it($k) . '>' . $this->pic($i['image'] ?? '', "$P.items.$k.image", $i['alt'] ?? tv($i['text'] ?? '')) . $this->t('p', $i['text'] ?? '', "$P.items.$k.text") . '</li>';
+        return $this->heading($s, $P) . '<ul class="gal"' . $this->list("$P.items") . ">$o</ul>";
+    }
+    private function s_cta(array $s, string $P): string {
+        return '<div class="call">' . $this->heading($s, $P) . $this->link($s['cta'] ?? [], "$P.cta", 'btn sun') . '</div>';
+    }
+    private function s_contact(array $s, string $P): string {
+        $o = ''; foreach (array_values($s['items'] ?? []) as $k => $i) {
+            $mail = tv($i['text'] ?? ''); $x = $this->t('span', $i['text'] ?? '', "$P.items.$k.text");
+            $o .= '<li' . $this->it($k) . '>' . $this->t('b', $i['title'] ?? '', "$P.items.$k.title") . (filter_var($mail, FILTER_VALIDATE_EMAIL) ? '<a href="mailto:' . h($mail) . "\">$x</a>" : $x) . '</li>';
+        }
+        $tel = preg_replace('/\D/', '', tv($s['phone'] ?? '')); if ($tel && !str_starts_with($tel, '39')) $tel = '39' . $tel;
+        $map = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(tv($s['address'] ?? ''));
+        $d = $this->E ? ' disabled' : '';
+        return '<div class="con"><div>' . $this->heading($s, $P)
+            . '<a class="tel" href="tel:+' . h($tel) . '">' . $this->t('span', $s['phone'] ?? '', "$P.phone") . '</a>'
+            . '<a class="adr" href="' . h($map) . '" target="_blank" rel="noopener">' . $this->t('span', $s['address'] ?? '', "$P.address") . '</a>'
+            . '<ul class="mails"' . $this->list("$P.items") . ">$o</ul></div>"
+            . '<form class="form" method="post" action="contatto.php" novalidate><p class="msg" role="status" hidden></p>'
+            . "<label>Nome e cognome<input name=\"nome\" autocomplete=\"name\" required maxlength=\"100\"$d></label>"
+            . "<label>Telefono<input name=\"telefono\" type=\"tel\" autocomplete=\"tel\" required maxlength=\"30\"$d></label>"
+            . "<label>Email (facoltativa)<input name=\"email\" type=\"email\" autocomplete=\"email\" maxlength=\"120\"$d></label>"
+            . "<label>Cosa ti serve?<textarea name=\"messaggio\" rows=\"4\" required maxlength=\"2000\"$d></textarea></label>"
+            . '<label class="hp" aria-hidden="true">Sito web<input name="sito" tabindex="-1" autocomplete="off"></label>'
+            . "<label class=\"chk\"><input type=\"checkbox\" name=\"privacy\" value=\"1\" required$d><span>Ho letto la <a href=\"privacy.php\" target=\"_blank\">privacy policy</a></span></label>"
+            . "<button class=\"btn sun\"$d>Invia la richiesta</button></form></div>";
+    }
+    private function footer(): string {
+        $F = $this->S['footer']; $bg = col($F['bg'] ?? '', '#ffffff'); $n = '';
+        foreach (array_values($this->S['header']['links'] ?? []) as $k => $l) $n .= '<li><a href="' . h(href($l['href'] ?? '#')) . '">' . h(tv($l['text'] ?? '')) . '</a></li>';
+        $so = ''; foreach (['facebook' => 'Facebook', 'instagram' => 'Instagram'] as $k => $v) if (!empty($F[$k])) $so .= '<li><a href="' . h(href($F[$k])) . "\" target=\"_blank\" rel=\"noopener\">$v</a></li>";
+        $wa = preg_replace('/\D/', '', (string)($this->S['settings']['whatsapp'] ?? ''));
+        return '<footer class="foot" style="--bg:' . $bg . ';--ink:' . ink($bg) . '"' . ($this->E ? ' data-foot' : '') . '><div class="wrap"><div class="fl"><img src="' . h(img($this->S['header']['logo'] ?? '')) . '" alt="" loading="lazy">'
+            . $this->t('p', $F['text'] ?? '', 'footer.text') . "</div><ul>$n</ul><ul>$so<li><a href=\"privacy.php\">Privacy policy</a></li><li><a href=\"privacy.php#cookie\">Cookie policy</a></li><li><a href=\"login.php\" rel=\"nofollow\">Area riservata</a></li></ul>"
+            . '<div class="cp"><span>© ' . date('Y') . ' ETS Srls.</span> ' . $this->t('span', $F['copy'] ?? '', 'footer.copy') . '</div></div></footer>'
+            . ($wa ? '<a class="wa" href="https://wa.me/' . $wa . '" target="_blank" rel="noopener" aria-label="Scrivi a ETS su WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" d="M5 27l1.700-6A11.500 11.500 0 1 1 11 25.400z"/><path fill="currentColor" d="M12.300 10c-.4-.9-1.300-.9-1.800-.3-2.200 2.500.5 6.500 3 8.700 2.500 2.200 6 3.700 7.900 1.200.6-.8.4-1.500-.2-1.900l-2-1.100c-.6-.3-1-.1-1.400.4l-.7.8c-1.700-.8-3-2-3.800-3.700l.8-.8c.4-.4.4-.8.2-1.300z"/></svg></a>' : '');
+    }
+
+    /* dati per Google */
+    public function jsonld(string $base): string {
+        $seo = $this->S['seo']; $b = ['@type' => 'LocalBusiness', '@id' => "$base/#azienda", 'name' => 'ETS Srls', 'url' => "$base/", 'description' => tv($seo['desc'] ?? ''), 'image' => $base . '/' . img($seo['image'] ?? ''), 'logo' => $base . '/' . img($this->S['header']['logo'] ?? ''), 'vatID' => 'IT04253881207',
+            'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'Via Ugo La Malfa, 33', 'postalCode' => '40026', 'addressLocality' => 'Imola', 'addressRegion' => 'BO', 'addressCountry' => 'IT']];
+        $g = [];
+        foreach ($this->S['sections'] as $s) {
+            if (empty($s['on'])) continue;
+            if ($s['type'] === 'contact') { $b['telephone'] = '+39 ' . tv($s['phone']); $b['email'] = tv($s['items'][0]['text'] ?? ''); }
+            if ($s['type'] === 'services') $b['makesOffer'] = array_map(fn($i) => ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => tv($i['title'] ?? ''), 'description' => tv($i['text'] ?? '')]], $s['items'] ?? []);
+            if ($s['type'] === 'faq') $g[] = ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($i) => ['@type' => 'Question', 'name' => tv($i['title'] ?? ''), 'acceptedAnswer' => ['@type' => 'Answer', 'text' => tv($i['text'] ?? '')]], $s['items'] ?? [])];
+        }
+        if ($so = array_values(array_filter([$this->S['footer']['facebook'] ?? '', $this->S['footer']['instagram'] ?? '']))) $b['sameAs'] = $so;
+        array_unshift($g, $b, ['@type' => 'WebSite', 'url' => "$base/", 'name' => 'ETS Srls', 'inLanguage' => 'it-IT']);
+        return json_encode(['@context' => 'https://schema.org', '@graph' => $g], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
+    }
+}
