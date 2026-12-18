@@ -263,6 +263,9 @@
       sw('Visibile su Google', !!S.seo.index, function (v) { S.seo.index = v; commit(false); }, 'Accendi solo sul dominio definitivo');
       h3('Foto quando condividi il link'); grid([S.seo.image], {}); btn('Cambia foto', function () { pick('image', false, function (f) { S.seo.image = f; commit(false); open(panel, true); }); });
       field('Codice di verifica Google', 'seo.verify', { hint: 'Da Search Console, solo il codice tra virgolette.' });
+      h3('Parole chiave'); field('Le parole che i clienti cercano', 'seo.keywords', { area: 1, hint: 'Separate da virgole. Usale anche nei titoli e nei testi della pagina: è lì che Google le legge davvero.' });
+      field('Zone in cui lavorate', 'seo.areas', { area: 1, draw: true, hint: 'Separate da virgole. Compaiono nei contatti e aiutano nelle ricerche locali, come "fotovoltaico Faenza".' });
+      h3('Statistiche'); field('Codice Google Analytics', 'seo.ga', { ph: 'G-XXXXXXXXXX', hint: 'Da analytics.google.com. Ai visitatori chiediamo prima il consenso, come vuole la legge.' });
     }],
     altro: ['Messaggi e account', function () {
       h3('Richieste dal sito'); var box = el('div'); box.style.cssText = 'display:grid;gap:10px'; body.append(box);

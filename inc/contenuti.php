@@ -6,7 +6,9 @@ return [
     'seo' => [
         'title' => 'Fotovoltaico e risparmio energetico a Imola | ETS Srls',
         'desc' => 'Impianti fotovoltaici su misura a Imola: studio di fattibilità, installazione, manutenzione e pratiche. Prezzo bloccato e trasparente. Parla con Mauro.',
-        'image' => $i . 'condivisione.jpg', 'verify' => '', 'index' => false,
+        'image' => $i . 'condivisione.jpg', 'verify' => '', 'index' => false, 'ga' => '',
+        'keywords' => 'fotovoltaico Imola, impianti fotovoltaici Imola, pannelli solari Imola, installazione impianto fotovoltaico, manutenzione impianto fotovoltaico, pulizia pannelli solari, monitoraggio impianto fotovoltaico, assistenza fotovoltaico, gestione guasti fotovoltaico, pratiche fotovoltaico, risparmio energetico, energia solare, fotovoltaico Bologna, fotovoltaico per aziende, fotovoltaico per casa',
+        'areas' => 'Imola, Castel San Pietro Terme, Dozza, Mordano, Casalfiumanese, Medicina, Faenza, Lugo, Bologna e provincia',
     ],
     'header' => [
         'logo' => $i . 'logo.webp',

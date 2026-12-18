@@ -89,4 +89,29 @@
     (document.getElementById('site') || document.body).append(d); d.querySelector('button').onclick = function () { d.close(); d.remove(); }; d.showModal();
   };
   if (ib) ib.onclick = window.etsInstall;
+  var site = document.getElementById('site'), editing = document.body.classList.contains('editing');
+  function mem(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function card(cls, html) { var d = document.createElement('div'); d.className = cls; d.setAttribute('role', 'dialog'); d.innerHTML = html; site.append(d); return d; }
+  // Google Analytics solo con il consenso del visitatore
+  var GA = document.body.dataset.ga;
+  function loadGA() { if (window.gtag || !GA) return; var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA; document.head.append(s); window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; gtag('js', new Date()); gtag('config', GA, { anonymize_ip: true }); }
+  function askCookies(then) {
+    var c = card('cc', '<p><b>Statistiche anonime</b></p><p>Con il tuo consenso usiamo Google Analytics per capire quante persone visitano il sito. Nessuna pubblicità. <a href="privacy.php#cookie">Leggi di più</a></p><div class="row2"><button type="button">Rifiuta</button><button type="button" class="ok">Accetta</button></div>');
+    c.setAttribute('aria-label', 'Consenso cookie');
+    var b = c.querySelectorAll('button'); b[0].onclick = function () { mem('ets-consenso', 'no'); c.remove(); then && then(); }; b[1].onclick = function () { mem('ets-consenso', 'si'); loadGA(); c.remove(); then && then(); };
+    b[1].focus({ preventScroll: true });
+  }
+  var cc = document.querySelector('.cc-open'); if (cc) cc.onclick = function () { askCookies(); };
+  // invito a installare l'app
+  function invite() {
+    if (editing || standalone || !(ask || ios || /android/i.test(navigator.userAgent))) return;
+    var no = +mem('ets-app-no') || 0; if (Date.now() - no < 14 * 864e5) return;
+    var c = card('ip', '<img src="assets/img/icon-192.png" alt=""><b>Installa l\'app ETS</b><p>Contatti, assistenza e WhatsApp a portata di tocco, dalla schermata Home.</p><div class="row2"><button type="button">Non ora</button><button type="button" class="ok">Installa</button></div>');
+    c.setAttribute('aria-label', 'Installa l\'app');
+    var b = c.querySelectorAll('button'); b[0].onclick = function () { mem('ets-app-no', Date.now()); c.remove(); }; b[1].onclick = function () { c.remove(); window.etsInstall(); };
+  }
+  function later() { setTimeout(invite, 9000); }
+  if (!editing) {
+    if (GA && !mem('ets-consenso')) askCookies(later); else { if (mem('ets-consenso') === 'si') loadGA(); later(); }
+  }
 })();

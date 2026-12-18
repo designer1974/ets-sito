@@ -13,6 +13,9 @@ header('Cache-Control: no-cache, private');
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= h(tv($seo['title'] ?? 'ETS Srls')) ?></title>
 <meta name="description" content="<?= h(tv($seo['desc'] ?? '')) ?>">
+<?php if (!empty($seo['keywords'])): ?><meta name="keywords" content="<?= h($seo['keywords']) ?>">
+<?php endif ?>
+<meta name="geo.region" content="IT-BO"><meta name="geo.placename" content="Imola">
 <meta name="robots" content="<?= $index ? 'index,follow,max-image-preview:large' : 'noindex' ?>">
 <link rel="canonical" href="<?= h($base) ?>/">
 <?php if (!empty($seo['verify'])): ?><meta name="google-site-verification" content="<?= h($seo['verify']) ?>">
@@ -32,7 +35,8 @@ header('Cache-Control: no-cache, private');
 <?php endif ?>
 <script type="application/ld+json"><?= $P->jsonld($base) ?></script>
 </head>
-<body<?= $edit ? ' class="editing"' : '' ?>>
+<?php $ga = !$edit && preg_match('/^G-[A-Z0-9]{4,14}$/', (string)($seo['ga'] ?? '')) ? $seo['ga'] : ''; ?>
+<body<?= $edit ? ' class="editing"' : '' ?><?= $ga ? ' data-ga="' . h($ga) . '"' : '' ?>>
 <div id="site" style="<?= h($P->vars()) ?>"><?= $P->html() ?></div>
 <script src="<?= ver('assets/sito.js') ?>"></script>
 <?php if ($admin && !$edit): ?><a class="to-edit" href="./?modifica">Modifica il sito</a>

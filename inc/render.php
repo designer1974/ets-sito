@@ -132,6 +132,7 @@ final class Page {
         return '<div class="con"><div>' . $this->heading($s, $P)
             . '<a class="tel" href="tel:+' . h($tel) . '">' . $this->t('span', $s['phone'] ?? '', "$P.phone") . '</a>'
             . '<a class="adr" href="' . h($map) . '" target="_blank" rel="noopener">' . $this->t('span', $s['address'] ?? '', "$P.address") . '</a>'
+            . (($z = trim((string)($this->S['seo']['areas'] ?? ''))) !== '' ? '<p class="zone">Lavoriamo a ' . h($z) . '.</p>' : '')
             . '<ul class="mails"' . $this->list("$P.items") . ">$o</ul></div>"
             . '<form class="form" method="post" action="contatto.php" novalidate><p class="msg" role="status" hidden></p>'
             . "<label>Nome e cognome<input name=\"nome\" autocomplete=\"name\" required maxlength=\"100\"$d></label>"
@@ -148,7 +149,7 @@ final class Page {
         $so = ''; foreach (['facebook' => 'Facebook', 'instagram' => 'Instagram'] as $k => $v) if (!empty($F[$k])) $so .= '<li><a href="' . h(href($F[$k])) . "\" target=\"_blank\" rel=\"noopener\">$v</a></li>";
         $wa = preg_replace('/\D/', '', (string)($this->S['settings']['whatsapp'] ?? ''));
         return '<footer class="foot" style="--bg:' . $bg . ';--ink:' . ink($bg) . '"' . ($this->E ? ' data-foot' : '') . '><div class="wrap"><div class="fl"><img src="' . h(img($this->S['header']['logo'] ?? '')) . '" alt="" loading="lazy">'
-            . $this->t('p', $F['text'] ?? '', 'footer.text') . "</div><ul>$n</ul><ul>$so<li><a href=\"privacy.php\">Privacy policy</a></li><li><a href=\"privacy.php#cookie\">Cookie policy</a></li><li><button class=\"inst\" type=\"button\" hidden>Installa l'app</button></li><li><a href=\"login.php\" rel=\"nofollow\">Area riservata</a></li></ul>"
+            . $this->t('p', $F['text'] ?? '', 'footer.text') . "</div><ul>$n</ul><ul>$so<li><a href=\"privacy.php\">Privacy policy</a></li><li><a href=\"privacy.php#cookie\">Cookie policy</a></li>" . (preg_match('/^G-[A-Z0-9]{4,14}$/', (string)($this->S['seo']['ga'] ?? '')) && !$this->E ? '<li><button class="lnk cc-open" type="button">Preferenze cookie</button></li>' : '') . "<li><button class=\"inst\" type=\"button\" hidden>Installa l'app</button></li><li><a href=\"login.php\" rel=\"nofollow\">Area riservata</a></li></ul>"
             . '<div class="cp"><span>© ' . date('Y') . ' ETS Srls.</span> ' . $this->t('span', $F['copy'] ?? '', 'footer.copy') . '</div></div></footer>'
             . ($wa ? '<a class="wa" href="https://wa.me/' . $wa . '" target="_blank" rel="noopener" aria-label="Scrivi a ETS su WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" d="M5 27l1.700-6A11.500 11.500 0 1 1 11 25.400z"/><path fill="currentColor" d="M12.300 10c-.4-.9-1.300-.9-1.800-.3-2.200 2.500.5 6.500 3 8.700 2.500 2.200 6 3.700 7.900 1.200.6-.8.4-1.500-.2-1.900l-2-1.100c-.6-.3-1-.1-1.400.4l-.7.8c-1.700-.8-3-2-3.800-3.700l.8-.8c.4-.4.4-.8.2-1.300z"/></svg></a>' : '');
     }
@@ -157,6 +158,9 @@ final class Page {
     public function jsonld(string $base): string {
         $seo = $this->S['seo']; $b = ['@type' => 'LocalBusiness', '@id' => "$base/#azienda", 'name' => 'ETS Srls', 'url' => "$base/", 'description' => tv($seo['desc'] ?? ''), 'image' => $base . '/' . img($seo['image'] ?? ''), 'logo' => $base . '/' . img($this->S['header']['logo'] ?? ''), 'vatID' => 'IT04253881207',
             'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'Via Ugo La Malfa, 33', 'postalCode' => '40026', 'addressLocality' => 'Imola', 'addressRegion' => 'BO', 'addressCountry' => 'IT']];
+        if ($k = trim((string)($seo['keywords'] ?? ''))) $b['keywords'] = $k;
+        $ar = array_values(array_filter(array_map('trim', preg_split('/,/', (string)($seo['areas'] ?? '')))));
+        if ($ar) $b['areaServed'] = array_map(fn($c) => ['@type' => 'Place', 'name' => $c], $ar);
         $g = [];
         foreach ($this->S['sections'] as $s) {
             if (empty($s['on'])) continue;
