@@ -3,7 +3,7 @@ require __DIR__ . '/inc/lib.php'; require __DIR__ . '/inc/render.php';
 headers_sec();
 $edit = is_admin() && !isset($_GET['anteprima']);
 $S = site_state(); $P = new Page($S, $edit); $seo = $S['seo']; $base = base_url();
-$font = ['archivo' => 'archivo', 'figtree' => 'figtree', 'manrope' => 'manrope', 'fraunces' => 'fraunces', 'malt' => 'malt-700'][$S['theme']['head'] ?? ''] ?? '';
+$font = ['montserrat' => 'montserrat', 'archivo' => 'archivo', 'figtree' => 'figtree', 'manrope' => 'manrope', 'fraunces' => 'fraunces', 'malt' => 'malt-700'][$S['theme']['head'] ?? ''] ?? '';
 $img = img($seo['image'] ?? ''); $index = !empty($seo['index']) && !$edit;
 header('Cache-Control: no-cache, private');
 ?><!DOCTYPE html>
@@ -22,7 +22,9 @@ header('Cache-Control: no-cache, private');
 <meta property="og:url" content="<?= h($base) ?>/"><?php if ($img): ?><meta property="og:image" content="<?= h("$base/$img") ?>"><?php endif ?>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="<?= h(col($S['theme']['dark'] ?? '', '#030b44')) ?>">
-<link rel="icon" href="assets/img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="icon" href="assets/img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ETS"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <?php if ($font): ?><link rel="preload" href="assets/fonts/<?= $font ?>.woff2" as="font" type="font/woff2" crossorigin>
 <?php endif ?>
 <link rel="stylesheet" href="<?= ver('assets/sito.css') ?>">

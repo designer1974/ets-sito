@@ -71,7 +71,7 @@
     var s = v.s; f.style.cssText = ''; if (s.size) f.style.fontSize = s.size / 100 + 'em'; if (s.color) f.style.color = s.color; if (s.font) f.style.fontFamily = FONT[s.font][1]; if ('bold' in s) f.style.fontWeight = s.bold ? 750 : 400; if (s.italic) f.style.fontStyle = 'italic';
     cur.style.textAlign = s.align || ''; if (!live) fmt(); status();
   }
-  var FONT = { archivo: ['Archivo', 'Archivo'], figtree: ['Figtree', 'Figtree'], manrope: ['Manrope', 'Manrope'], fraunces: ['Fraunces', 'Fraunces'], malt: ['Montserrat Alternates', '"Montserrat Alternates"'], sistema: ['Del telefono', 'system-ui'] };
+  var FONT = { montserrat: ['Montserrat', 'Montserrat'], archivo: ['Archivo', 'Archivo'], figtree: ['Figtree', 'Figtree'], manrope: ['Manrope', 'Manrope'], fraunces: ['Fraunces', 'Fraunces'], malt: ['Montserrat Alternates', '"Montserrat Alternates"'], sistema: ['Del telefono', 'system-ui'] };
   function hex(c) { var m = /(\d+)\D+(\d+)\D+(\d+)/.exec(c); return m ? '#' + [1, 2, 3].map(function (i) { return (+m[i]).toString(16).padStart(2, '0'); }).join('') : '#000000'; }
   function fonts(v, first) { return (first ? '<option value="">' + first + '</option>' : '') + Object.keys(FONT).map(function (k) { return '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + FONT[k][0] + '</option>'; }).join(''); }
   function fmt() {
@@ -218,6 +218,9 @@
       else { para('Slideshow e video sono spenti: si vede una sola foto.'); grid([H.photo], {}); btn('Cambia foto', function () { pick('image', false, heroAdd); }, 'f'); }
       if (S.hero.opacity == null) S.hero.opacity = 100;
       range('Opacità ' + (H.mode === 'video' ? 'del video' : H.mode === 'slider' ? 'delle foto' : 'della foto'), 'hero.opacity', 10, 100, '%', function (v) { $('.hero', site).style.setProperty('--op', v / 100); });
+      if (H.hideText == null) H.hideText = false; if (!H.hideAfter) H.hideAfter = 7;
+      sw('Nascondi il testo dopo qualche secondo', !!H.hideText, function (v) { H.hideText = v; commit(); open(panel, true); }, 'Così si vede bene lo sfondo. Torna con un tocco.');
+      if (H.hideText) range('Il testo resta visibile per', 'hero.hideAfter', 3, 30, ' secondi');
       range('Ombra sotto il testo', 'hero.shade', 0, 90, '%', function (v) { $('.hero', site).style.setProperty('--sh', v / 100); });
       library(H.mode === 'video' ? 'video' : 'image', heroAdd);
     }],
@@ -273,6 +276,7 @@
       api('versions').then(function (r) { r.items.forEach(function (v) { var m = v.match(/(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/), o = el('option', '', m[3] + '/' + m[2] + '/' + m[1] + ', ore ' + m[4] + ':' + m[5]); o.value = v; se.append(o); }); }).catch(fail);
       se.onchange = function () { if (se.value) api('version', { id: se.value }).then(function (r) { S = r.s; commit(); toast('Versione caricata. Tocca Pubblica per confermare.'); }).catch(fail); };
       h3('Cambia password'); var f = el('form', '', '<label class="fld">Password attuale<input type="password" autocomplete="current-password" required></label><br><label class="fld">Nuova password<input type="password" autocomplete="new-password" minlength="10" required><small>Almeno 10 caratteri.</small></label><br><button class="b">Cambia password</button>'); f.onsubmit = function (e) { e.preventDefault(); var i = $$('input', f); api('password', { old: i[0].value, 'new': i[1].value }).then(function () { f.reset(); toast('Password cambiata.'); }).catch(fail); }; body.append(f);
+      h3('App sul telefono'); para('Installa il sito come app su Android, iPhone o tablet: si apre dall\'icona e ti porta subito qui.'); btn('Installa l\'app', function () { window.etsInstall(); });
       h3('Account'); btn('Esci', function () { location.href = 'login.php?esci=' + CS; });
     }]
   };

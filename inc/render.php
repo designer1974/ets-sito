@@ -68,9 +68,9 @@ final class Page {
         $sh = max(0, min(90, (int)($H['shade'] ?? 50))) / 100; $n = count($sl);
         $dots = '';
         if ($m === 'slider' && $n > 1) { for ($k = 0; $k < $n; $k++) $dots .= '<button type="button" aria-label="Foto ' . ($k + 1) . " di $n\"" . ($k ? '' : ' aria-current="true"') . '></button>'; $dots = "<div class=\"dots\">$dots</div>"; }
-        $pause = ($m === 'video' || $dots) ? '<button class="pause" type="button" aria-pressed="false" aria-label="Ferma lo sfondo in movimento"></button>' : '';
-        return '<section class="hero" id="inizio" style="--sh:' . $sh . ';--op:' . max(10, min(100, (int)($H['opacity'] ?? 100))) / 100 . '" data-seconds="' . max(3, min(20, (int)($H['seconds'] ?? 6))) . '"' . ($this->E ? ' data-hero' : '') . '><div class="bg" aria-hidden="true">' . $bg . '</div><div class="in">'
-            . $this->t('h1', $H['title'] ?? '', 'hero.title') . $this->t('p', $H['text'] ?? '', 'hero.text', 'lead')
+        $pause = (!empty($H['hideText']) ? '<button class="peek" type="button">Mostra il testo</button>' : '') . (($m === 'video' || $dots) ? '<button class="pause" type="button" aria-pressed="false" aria-label="Ferma lo sfondo in movimento"></button>' : '');
+        return '<section class="hero" id="inizio" style="--sh:' . $sh . ';--op:' . max(10, min(100, (int)($H['opacity'] ?? 100))) / 100 . '"' . (!empty($H['hideText']) ? ' data-hide="' . max(3, min(30, (int)($H['hideAfter'] ?? 7))) . '"' : '') . ' data-seconds="' . max(3, min(20, (int)($H['seconds'] ?? 6))) . '"' . ($this->E ? ' data-hero' : '') . '><div class="bg" aria-hidden="true">' . $bg . '</div><div class="in">'
+            . '<span class="energy" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' . $this->t('h1', $H['title'] ?? '', 'hero.title') . $this->t('p', $H['text'] ?? '', 'hero.text', 'lead')
             . '<div class="ctas">' . $this->link($H['cta'] ?? [], 'hero.cta', 'btn sun') . $this->link($H['cta2'] ?? [], 'hero.cta2', 'btn line') . '</div></div><div class="ctl">' . $dots . $pause . '</div></section>';
     }
     private function sections(): string {
@@ -148,7 +148,7 @@ final class Page {
         $so = ''; foreach (['facebook' => 'Facebook', 'instagram' => 'Instagram'] as $k => $v) if (!empty($F[$k])) $so .= '<li><a href="' . h(href($F[$k])) . "\" target=\"_blank\" rel=\"noopener\">$v</a></li>";
         $wa = preg_replace('/\D/', '', (string)($this->S['settings']['whatsapp'] ?? ''));
         return '<footer class="foot" style="--bg:' . $bg . ';--ink:' . ink($bg) . '"' . ($this->E ? ' data-foot' : '') . '><div class="wrap"><div class="fl"><img src="' . h(img($this->S['header']['logo'] ?? '')) . '" alt="" loading="lazy">'
-            . $this->t('p', $F['text'] ?? '', 'footer.text') . "</div><ul>$n</ul><ul>$so<li><a href=\"privacy.php\">Privacy policy</a></li><li><a href=\"privacy.php#cookie\">Cookie policy</a></li><li><a href=\"login.php\" rel=\"nofollow\">Area riservata</a></li></ul>"
+            . $this->t('p', $F['text'] ?? '', 'footer.text') . "</div><ul>$n</ul><ul>$so<li><a href=\"privacy.php\">Privacy policy</a></li><li><a href=\"privacy.php#cookie\">Cookie policy</a></li><li><button class=\"inst\" type=\"button\" hidden>Installa l'app</button></li><li><a href=\"login.php\" rel=\"nofollow\">Area riservata</a></li></ul>"
             . '<div class="cp"><span>© ' . date('Y') . ' ETS Srls.</span> ' . $this->t('span', $F['copy'] ?? '', 'footer.copy') . '</div></div></footer>'
             . ($wa ? '<a class="wa" href="https://wa.me/' . $wa . '" target="_blank" rel="noopener" aria-label="Scrivi a ETS su WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" d="M5 27l1.700-6A11.500 11.500 0 1 1 11 25.400z"/><path fill="currentColor" d="M12.300 10c-.4-.9-1.300-.9-1.800-.3-2.200 2.500.5 6.500 3 8.700 2.500 2.200 6 3.700 7.900 1.200.6-.8.4-1.500-.2-1.900l-2-1.100c-.6-.3-1-.1-1.400.4l-.7.8c-1.700-.8-3-2-3.800-3.700l.8-.8c.4-.4.4-.8.2-1.300z"/></svg></a>' : '');
     }

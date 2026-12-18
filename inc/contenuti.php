@@ -2,7 +2,7 @@
 /* Contenuti iniziali, ripresi dal sito attuale di ETS Srls. Dopo la prima pubblicazione vale il file salvato dall'editor. */
 $i = 'assets/img/';
 return [
-    'theme' => ['primary' => '#1b7016', 'accent' => '#ffe500', 'dark' => '#030b44', 'soft' => '#edf4f8', 'head' => 'archivo', 'body' => 'figtree', 'size' => 100],
+    'theme' => ['primary' => '#1f8a3b', 'accent' => '#3fb24a', 'dark' => '#1e2c3f', 'soft' => '#edf2f6', 'head' => 'montserrat', 'body' => 'figtree', 'size' => 100],
     'seo' => [
         'title' => 'Fotovoltaico e risparmio energetico a Imola | ETS Srls',
         'desc' => 'Impianti fotovoltaici su misura a Imola: studio di fattibilità, installazione, manutenzione e pratiche. Prezzo bloccato e trasparente. Parla con Mauro.',
@@ -18,7 +18,7 @@ return [
     ],
     'hero' => [
         'mode' => 'video', 'video' => $i . 'campo-solare.mp4', 'poster' => $i . 'campo-solare.webp', 'photo' => $i . 'tetto1.webp',
-        'slides' => [$i . 'tetto1.webp', $i . 'inverter.webp', $i . 'campo-solare.webp', $i . 'tetto2.webp'], 'seconds' => 6, 'shade' => 48,
+        'slides' => [$i . 'tetto1.webp', $i . 'inverter.webp', $i . 'campo-solare.webp', $i . 'tetto2.webp'], 'seconds' => 6, 'shade' => 48, 'hideText' => true, 'hideAfter' => 7,
         'title' => 'Soluzioni per il risparmio energetico',
         'text' => 'Impianti fotovoltaici studiati su misura, installati e seguiti nel tempo. Con un prezzo bloccato, chiaro e trasparente.',
         'cta' => ['text' => 'Richiedi uno studio di fattibilità', 'href' => '#contatti'],

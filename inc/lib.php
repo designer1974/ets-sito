@@ -87,6 +87,6 @@ function lum(string $hex): float {
 }
 function ink(string $bg): string { return lum($bg) > .36 ? '#061238' : '#ffffff'; }
 const FONTS = [
-    'archivo' => '"Archivo",Arial,sans-serif', 'figtree' => '"Figtree",Arial,sans-serif', 'manrope' => '"Manrope",Arial,sans-serif',
+    'montserrat' => '"Montserrat",Arial,sans-serif', 'archivo' => '"Archivo",Arial,sans-serif', 'figtree' => '"Figtree",Arial,sans-serif', 'manrope' => '"Manrope",Arial,sans-serif',
     'fraunces' => '"Fraunces",Georgia,serif', 'malt' => '"Montserrat Alternates",Arial,sans-serif', 'sistema' => 'system-ui,Arial,sans-serif',
 ];

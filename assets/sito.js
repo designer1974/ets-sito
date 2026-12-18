@@ -18,17 +18,21 @@
       (z.decode ? z.decode().catch(function () {}) : Promise.resolve()).then(function () {
         S.forEach(function (x) { x.classList.remove('was', 'go', 'on'); });
         a.classList.add('was'); z.classList.add('on', 'go');
-        if (vid && vid.dataset.videos) {
-      var L = JSON.parse(vid.dataset.videos), vi = 0, nx = document.createElement('video'); nx.preload = 'auto'; nx.muted = true;
-      vid.onended = function () { vi = (vi + 1) % L.length; vid.src = L[vi]; if (!stop) vid.play().catch(function () {}); nx.src = L[(vi + 1) % L.length]; };
-      nx.src = L[1];
-    }
-    D.forEach(function (x, i) { i === n ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'); });
+        D.forEach(function (x, i) { i === n ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'); });
       });
       cur = n;
     }
     function run() { clearInterval(timer); if (S.length > 1 && !stop) timer = setInterval(function () { if (!document.hidden) go((cur + 1) % S.length); }, hero.dataset.seconds * 1000); }
     function set(x) { stop = x; p.setAttribute('aria-pressed', x); p.setAttribute('aria-label', x ? 'Avvia lo sfondo in movimento' : 'Ferma lo sfondo in movimento'); if (vid) x ? vid.pause() : vid.play().catch(function () {}); run(); }
+    // testo che si nasconde per lasciar vedere lo sfondo
+    var qt, ed = document.body.classList.contains('editing'), pk = q('.peek');
+    function quiet() { clearTimeout(qt); hero.classList.remove('quiet'); if (hero.dataset.hide && !calm && !ed) qt = setTimeout(function () { if (!hero.contains(document.activeElement) || document.activeElement === document.body) hero.classList.add('quiet'); }, hero.dataset.hide * 1000); }
+    if (pk) pk.onclick = quiet;
+    hero.onpointerdown = function (e) { if (!e.target.closest('.ctl')) quiet(); };
+    hero.addEventListener('focusin', function (e) { if (!e.target.closest('.ctl')) { clearTimeout(qt); hero.classList.remove('quiet'); } });
+    quiet();
+    // barra del menu: vetro chiaro sopra lo sfondo, più scura scorrendo
+    var top = q('.top'); window.onscroll = function () { top.classList.toggle('solid', scrollY > hero.offsetHeight - 90); }; window.onscroll();
     if (vid && vid.dataset.videos) {
       var L = JSON.parse(vid.dataset.videos), vi = 0, nx = document.createElement('video'); nx.preload = 'auto'; nx.muted = true;
       vid.onended = function () { vi = (vi + 1) % L.length; vid.src = L[vi]; if (!stop) vid.play().catch(function () {}); nx.src = L[(vi + 1) % L.length]; };
@@ -50,4 +54,17 @@
     };
   };
   initSito();
+  // app installabile
+  var ask, ib = document.querySelector('.inst'), ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; if (ib) ib.hidden = false; });
+  if (ib && !standalone) ib.hidden = false;
+  window.etsInstall = function () {
+    if (ask) { ask.prompt(); ask.userChoice.then(function () { ask = null; }); return; }
+    var d = document.createElement('dialog'); d.className = 'inst-d';
+    d.innerHTML = '<h2>Installa l\'app ETS</h2>' + (ios ? '<ol><li>Apri questa pagina con <b>Safari</b>.</li><li>Tocca il pulsante <b>Condividi</b> (il quadrato con la freccia in su).</li><li>Scegli <b>Aggiungi alla schermata Home</b>.</li></ol>' : '<ol><li>Apri il menu del browser (i tre puntini).</li><li>Scegli <b>Installa app</b> oppure <b>Aggiungi a schermata Home</b>.</li></ol>') + '<button type="button">Ho capito</button>';
+    (document.getElementById('site') || document.body).append(d); d.querySelector('button').onclick = function () { d.close(); d.remove(); }; d.showModal();
+  };
+  if (ib) ib.onclick = window.etsInstall;
 })();
