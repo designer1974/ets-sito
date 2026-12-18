@@ -100,7 +100,7 @@
   var NEW = {
     stats: { n: '100', text: 'nuovo dato' }, about: { title: 'Nuovo punto', text: 'Scrivi qui una breve descrizione.' }, services: { title: 'Nuovo servizio', text: 'Scrivi qui una breve descrizione.', image: '' },
     audience: { title: 'Nuovo gruppo', text: 'Scrivi qui una breve descrizione.' }, faq: { title: 'Nuova domanda?', text: 'Scrivi qui la risposta.' }, reviews: { text: 'Scrivi qui le parole del cliente.', name: 'Nome del cliente' },
-    gallery: { image: '', text: '' }, contact: { title: 'Reparto', text: 'nome@etssrls.it' }, links: { text: 'Nuova voce', href: '#contatti' }
+    gallery: { image: '', title: 'Nuovo lavoro', text: 'Descrivi il lavoro in una frase.' }, contact: { title: 'Reparto', text: 'nome@etssrls.it' }, links: { text: 'Nuova voce', href: '#contatti' }
   };
   function move(arr, a, b) { arr.splice(b, 0, arr.splice(a, 1)[0]); }
   function bind() {
@@ -140,7 +140,7 @@
       });
       new Sortable(n, { handle: '.e-it .grab', draggable: '[data-i]', animation: 180, onEnd: function (e) { if (e.oldDraggableIndex !== e.newDraggableIndex) { blur(); move(arr, e.oldDraggableIndex, e.newDraggableIndex); commit(); } } });
       var ty = S.sections[+p.split('.')[1]].type, add = el('button', 'e-add', ty === 'gallery' ? 'Aggiungi foto' : 'Aggiungi'); add.type = 'button';
-      add.onclick = function () { blur(); if (!get(p)) set(p, []); if (ty === 'gallery') return pick('image', true, function (f) { get(p).push({ image: f, text: '' }); commit(); }); get(p).push(clone(NEW[ty])); commit(); };
+      add.onclick = function () { blur(); if (!get(p)) set(p, []); if (ty === 'gallery') return pick('image', true, function (f) { get(p).push({ image: f, title: 'Nuovo lavoro', text: 'Descrivi il lavoro in una frase.' }); commit(); }); get(p).push(clone(NEW[ty])); commit(); };
       n.after(add);
     });
   }
@@ -246,7 +246,7 @@
       S.sections.forEach(function (s) { var r = el('div', 'ln', '<button class="grab" aria-label="Trascina">' + ic('grab') + '</button><b>' + esc(tv(s.title) || NAME[s.type] || s.type) + '</b><input type="checkbox" role="switch" class="sw" aria-label="Mostra">'); $('.sw', r).checked = s.on; $('.sw', r).onchange = function () { s.on = this.checked; commit(); }; box.append(r); });
       body.append(box); new Sortable(box, { handle: '.grab', animation: 160, onEnd: function (e) { move(S.sections, e.oldIndex, e.newIndex); commit(); } });
       h3('Aggiungi una sezione');
-      [['about', 'Testo con foto'], ['gallery', 'Galleria di foto'], ['cta', 'Invito con pulsante'], ['reviews', 'Testimonianze'], ['faq', 'Domande e risposte'], ['stats', 'Numeri']].forEach(function (x) {
+      [['about', 'Testo con foto'], ['gallery', 'Lavori realizzati (slider di foto)'], ['cta', 'Invito con pulsante'], ['reviews', 'Testimonianze'], ['faq', 'Domande e risposte'], ['stats', 'Numeri']].forEach(function (x) {
         btn(x[1], function () {
           var t = x[0], s = { type: t, anchor: t + '-' + Date.now().toString(36).slice(-4), on: true, bg: t === 'cta' || t === 'stats' ? S.theme.dark : '#ffffff', title: x[1], text: 'Scrivi qui il testo.', items: t === 'about' || t === 'gallery' ? [] : [clone(NEW[t] || {})] };
           if (t === 'cta') { s.cta = { text: 'Contattaci', href: '#contatti' }; delete s.items; } if (t === 'about') s.image = 'assets/img/campo-solare.webp';
@@ -264,7 +264,7 @@
       h3('Foto quando condividi il link'); grid([S.seo.image], {}); btn('Cambia foto', function () { pick('image', false, function (f) { S.seo.image = f; commit(false); open(panel, true); }); });
       field('Codice di verifica Google', 'seo.verify', { hint: 'Da Search Console, solo il codice tra virgolette.' });
       h3('Parole chiave'); field('Le parole che i clienti cercano', 'seo.keywords', { area: 1, hint: 'Separate da virgole. Usale anche nei titoli e nei testi della pagina: è lì che Google le legge davvero.' });
-      field('Zone in cui lavorate', 'seo.areas', { area: 1, draw: true, hint: 'Separate da virgole. Compaiono nei contatti e aiutano nelle ricerche locali, come "fotovoltaico Faenza".' });
+      field('Zone in cui lavorate', 'seo.areas', { area: 1, draw: true, hint: 'Separate da virgole. Scrivete \"Tutta Italia\" se lavorate ovunque. Compaiono nei contatti e aiutano nelle ricerche locali, come \"fotovoltaico Faenza\".' });
       h3('Statistiche'); field('Codice Google Analytics', 'seo.ga', { ph: 'G-XXXXXXXXXX', hint: 'Da analytics.google.com. Ai visitatori chiediamo prima il consenso, come vuole la legge.' });
     }],
     altro: ['Messaggi e account', function () {

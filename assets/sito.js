@@ -62,6 +62,36 @@
     }
     D.forEach(function (x, i) { x.onclick = function () { go(i); run(); }; });
     if (p) { p.onclick = function () { set(!stop); }; set(stop); }
+    // lavori realizzati: slider con frecce, scorrimento automatico e foto a tutto schermo
+    all('.s-gallery').forEach(function (sec) {
+      var g = q('.gal', sec), it = all('.gal > li', sec), n = q('.car-n', sec), pv = q('.prev', sec), nx = q('.next', sec), pb = q('.car-p', sec), tm, off = calm, k = 0;
+      if (!g || !it.length) return;
+      function idx() { var x = g.scrollLeft + 4, best = 0; it.forEach(function (li, i) { if (li.offsetLeft - g.offsetLeft - parseFloat(getComputedStyle(g).paddingLeft) <= x) best = i; }); return best; }
+      function upd() { k = idx(); if (n) n.textContent = (k + 1) + ' / ' + it.length; if (pv) pv.disabled = g.scrollLeft < 4; if (nx) nx.disabled = g.scrollLeft + g.clientWidth >= g.scrollWidth - 4; }
+      function to(i) { var li = it[(i + it.length) % it.length]; g.scrollTo({ left: li.offsetLeft - g.offsetLeft - parseFloat(getComputedStyle(g).paddingLeft), behavior: calm ? 'auto' : 'smooth' }); }
+      function step() { var end = g.scrollLeft + g.clientWidth >= g.scrollWidth - 4; to(end ? 0 : k + 1); }
+      function play() { clearInterval(tm); if (!off && !ed) tm = setInterval(function () { if (!document.hidden && !sec.matches(':hover') && !sec.contains(document.activeElement)) step(); }, 5000); }
+      function pause(x) { off = x; if (pb) { pb.setAttribute('aria-pressed', x); pb.textContent = x ? 'Avvia' : 'Pausa'; } x ? clearInterval(tm) : play(); }
+      var st; g.addEventListener('scroll', function () { clearTimeout(st); st = setTimeout(upd, 60); }, { passive: true });
+      if (pv) pv.onclick = function () { to(k - 1); }; if (nx) nx.onclick = function () { to(k + 1); };
+      if (pb) pb.onclick = function () { pause(!off); };
+      g.addEventListener('touchstart', function () { pause(true); }, { passive: true });
+      g.onkeydown = function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); to(k + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); to(k - 1); } };
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { en[0].isIntersecting ? play() : clearInterval(tm); }).observe(sec); else play();
+      pause(off); upd();
+      if (!ed && window.HTMLDialogElement) it.forEach(function (li, i) {
+        var pic = q('.pic', li); if (!pic) return;
+        pic.onclick = function () {
+          var d = document.createElement('dialog'), im = q('img', li), h3 = q('h3', li), p = q('figcaption p', li); d.className = 'lb';
+          d.setAttribute('aria-label', h3 ? h3.textContent : 'Foto');
+          d.innerHTML = '<button class="x" type="button" aria-label="Chiudi">×</button><img alt=""><div><h3></h3><p></p></div>';
+          q('img', d).src = im.src; q('img', d).alt = im.alt; q('h3', d).textContent = h3 ? h3.textContent : ''; q('p', d).textContent = p ? p.textContent : '';
+          (document.getElementById('site') || document.body).append(d); pause(true);
+          q('.x', d).onclick = function () { d.close(); }; d.onclick = function (e) { if (e.target === d) d.close(); }; d.onclose = function () { d.remove(); };
+          d.showModal();
+        };
+      });
+    });
     // modulo contatti
     var f = q('.form');
     if (f && !document.body.classList.contains('editing')) f.onsubmit = function (e) {

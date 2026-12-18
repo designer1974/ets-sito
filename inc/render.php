@@ -115,8 +115,11 @@ final class Page {
         return $this->heading($s, $P) . '<ul class="rev"' . $this->list("$P.items") . ">$o</ul>";
     }
     private function s_gallery(array $s, string $P): string {
-        $o = ''; foreach (array_values($s['items'] ?? []) as $k => $i) $o .= '<li' . $this->it($k) . '>' . $this->pic($i['image'] ?? '', "$P.items.$k.image", $i['alt'] ?? tv($i['text'] ?? '')) . $this->t('p', $i['text'] ?? '', "$P.items.$k.text") . '</li>';
-        return $this->heading($s, $P) . '<ul class="gal"' . $this->list("$P.items") . ">$o</ul>";
+        $o = ''; $L = array_values($s['items'] ?? []); $n = count($L);
+        foreach ($L as $k => $i) $o .= '<li' . $this->it($k) . ' aria-roledescription="foto" aria-label="' . ($k + 1) . " di $n\"><figure>" . $this->pic($i['image'] ?? '', "$P.items.$k.image", $i['alt'] ?? tv($i['title'] ?? $i['text'] ?? ''))
+            . '<figcaption>' . $this->t('h3', $i['title'] ?? '', "$P.items.$k.title") . $this->t('p', $i['text'] ?? '', "$P.items.$k.text") . '</figcaption></figure></li>';
+        $nav = $n > 1 && !$this->E ? '<div class="car-nav"><button class="car-b prev" type="button" aria-label="Foto precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="car-n" aria-live="polite">1 / ' . $n . '</span><button class="car-b next" type="button" aria-label="Foto successiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button class="car-p" type="button" aria-pressed="false">Pausa</button></div>' : '';
+        return '<div class="car-hd">' . $this->heading($s, $P) . $nav . '</div><div class="car" role="region" aria-roledescription="carosello" aria-label="' . h(tv($s['title'] ?? 'Foto')) . '"><ul class="gal" tabindex="' . ($this->E ? '-1' : '0') . '"' . $this->list("$P.items") . ">$o</ul></div>";
     }
     private function s_cta(array $s, string $P): string {
         return '<div class="call">' . $this->heading($s, $P) . $this->link($s['cta'] ?? [], "$P.cta", 'btn sun') . '</div>';
@@ -132,7 +135,7 @@ final class Page {
         return '<div class="con"><div>' . $this->heading($s, $P)
             . '<a class="tel" href="tel:+' . h($tel) . '">' . $this->t('span', $s['phone'] ?? '', "$P.phone") . '</a>'
             . '<a class="adr" href="' . h($map) . '" target="_blank" rel="noopener">' . $this->t('span', $s['address'] ?? '', "$P.address") . '</a>'
-            . (($z = trim((string)($this->S['seo']['areas'] ?? ''))) !== '' ? '<p class="zone">Lavoriamo a ' . h($z) . '.</p>' : '')
+            . (($z = trim((string)($this->S['seo']['areas'] ?? ''))) !== '' ? '<p class="zone"><b>Zone servite:</b> ' . h($z) . '.</p>' : '')
             . '<ul class="mails"' . $this->list("$P.items") . ">$o</ul></div>"
             . '<form class="form" method="post" action="contatto.php" novalidate><p class="msg" role="status" hidden></p>'
             . "<label>Nome e cognome<input name=\"nome\" autocomplete=\"name\" required maxlength=\"100\"$d></label>"
@@ -160,12 +163,17 @@ final class Page {
             'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'Via Ugo La Malfa, 33', 'postalCode' => '40026', 'addressLocality' => 'Imola', 'addressRegion' => 'BO', 'addressCountry' => 'IT']];
         if ($k = trim((string)($seo['keywords'] ?? ''))) $b['keywords'] = $k;
         $ar = array_values(array_filter(array_map('trim', preg_split('/,/', (string)($seo['areas'] ?? '')))));
-        if ($ar) $b['areaServed'] = array_map(fn($c) => ['@type' => 'Place', 'name' => $c], $ar);
+        if ($ar) $b['areaServed'] = array_map(fn($c) => preg_match('/italia/i', $c) ? ['@type' => 'Country', 'name' => 'Italia'] : ['@type' => 'Place', 'name' => $c], $ar);
         $g = [];
         foreach ($this->S['sections'] as $s) {
             if (empty($s['on'])) continue;
             if ($s['type'] === 'contact') { $b['telephone'] = '+39 ' . tv($s['phone']); $b['email'] = tv($s['items'][0]['text'] ?? ''); }
             if ($s['type'] === 'services') $b['makesOffer'] = array_map(fn($i) => ['@type' => 'Offer', 'itemOffered' => ['@type' => 'Service', 'name' => tv($i['title'] ?? ''), 'description' => tv($i['text'] ?? '')]], $s['items'] ?? []);
+            if ($s['type'] === 'gallery' && ($im = array_values(array_filter($s['items'] ?? [], fn($i) => img($i['image'] ?? ''))))) {
+                $g[] = ['@type' => 'ImageGallery', 'name' => tv($s['title'] ?? ''), 'description' => tv($s['text'] ?? ''), 'url' => "$base/#" . preg_replace('/[^a-z0-9-]/', '', $s['anchor'] ?? ''),
+                    'image' => array_map(fn($i) => ['@type' => 'ImageObject', 'contentUrl' => "$base/" . img($i['image']), 'name' => tv($i['title'] ?? ''), 'description' => tv($i['text'] ?? ''), 'caption' => tv($i['title'] ?? ''),
+                        'creator' => ['@id' => "$base/#azienda"], 'copyrightHolder' => ['@id' => "$base/#azienda"], 'creditText' => 'ETS Srls'], $im)];
+            }
             if ($s['type'] === 'faq') $g[] = ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($i) => ['@type' => 'Question', 'name' => tv($i['title'] ?? ''), 'acceptedAnswer' => ['@type' => 'Answer', 'text' => tv($i['text'] ?? '')]], $s['items'] ?? [])];
         }
         if ($so = array_values(array_filter([$this->S['footer']['facebook'] ?? '', $this->S['footer']['instagram'] ?? '']))) $b['sameAs'] = $so;
