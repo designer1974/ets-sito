@@ -70,16 +70,18 @@
       var cr = q('.car', sec), speed = +(cr && cr.dataset.speed) || 140; // pixel al secondo
       if (!ed && N > 1) it.forEach(function (li) { var c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('aria-label'); all('a,button', c).forEach(function (x) { x.tabIndex = -1; }); g.append(c); });
       var cards = all('.gal > li', sec);
+      // si parte dalla seconda copia: così col dito si scorre sia a destra sia a sinistra, senza fine
+      if (!ed && N > 1) requestAnimationFrame(function () { g.scrollLeft = half(); pos = g.scrollLeft; upd(); });
       function half() { return cards[N] ? cards[N].offsetLeft - cards[0].offsetLeft : g.scrollWidth; }
-      function idx() { var x = g.scrollLeft + g.clientWidth * .3, best = 0; cards.forEach(function (li, i) { if (li.offsetLeft - cards[0].offsetLeft <= x) best = i; }); return best % N; }
+      function idx() { var gl = g.getBoundingClientRect().left + parseFloat(getComputedStyle(g).paddingLeft) - 2, best = 0; for (var i = 0; i < cards.length; i++) { var r = cards[i].getBoundingClientRect(); if (r.left + r.width / 2 >= gl) { best = i; break; } } return best % N; }
       function upd() { if (n) n.textContent = (idx() + 1) + ' / ' + N; }
-      function wrap() { var h = half(); if (h > 0) { if (g.scrollLeft >= h) g.scrollLeft -= h; else if (g.scrollLeft <= 0 && cards.length > N) g.scrollLeft += h; } }
+      function wrap() { var h = half(); if (h > 0 && cards.length > N) { if (g.scrollLeft >= h * 1.5) g.scrollLeft -= h; else if (g.scrollLeft < h * .5) g.scrollLeft += h; } }
       function moving() { return !off && !rest && !hov && !document.hidden && !ed; }
       function tick(t) {
         raf = requestAnimationFrame(tick);
         var dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
         if (!moving()) { g.classList.remove('flow'); pos = g.scrollLeft; return; }
-        g.classList.add('flow'); pos += speed * dt; g.scrollLeft = pos; if (g.scrollLeft < pos - 2 || pos >= half()) { wrap(); pos = g.scrollLeft; }
+        g.classList.add('flow'); if (t - (tick.u || 0) > 250) { tick.u = t; upd(); } pos += speed * dt; g.scrollLeft = pos; if (g.scrollLeft < pos - 2 || pos >= half() * 1.5) { wrap(); pos = g.scrollLeft; }
       }
       function hold(ms) { clearTimeout(rest); rest = setTimeout(function () { rest = 0; last = 0; }, ms || 5000); g.classList.remove('flow'); }
       function to(d) { hold(6000); var c = cards[0], w = (c.offsetWidth + parseFloat(getComputedStyle(g).columnGap || 20)); wrap(); g.scrollBy({ left: d * w, behavior: calm ? 'auto' : 'smooth' }); }
@@ -92,18 +94,42 @@
       g.addEventListener('focusin', function () { hold(8000); });
       if (!ed && N > 1) { if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { cancelAnimationFrame(raf); last = 0; if (en[0].isIntersecting) raf = requestAnimationFrame(tick); }).observe(sec); else raf = requestAnimationFrame(tick); }
       upd();
-      if (!ed && window.HTMLDialogElement) cards.forEach(function (li) {
+      if (!ed && window.HTMLDialogElement) cards.forEach(function (li, ci) {
         var pic = q('.pic', li); if (!pic) return;
-        pic.onclick = function () {
-          var d = document.createElement('dialog'), im = q('img', li), h3 = q('h3', li), p = q('figcaption p', li); d.className = 'lb';
-          d.setAttribute('aria-label', h3 ? h3.textContent : 'Foto');
-          d.innerHTML = '<button class="x" type="button" aria-label="Chiudi">×</button><img alt=""><div><h3></h3><p></p></div>';
-          q('img', d).src = im.currentSrc || im.src; q('img', d).alt = im.alt; q('h3', d).textContent = h3 ? h3.textContent : ''; q('p', d).textContent = p ? p.textContent : '';
-          (document.getElementById('site') || document.body).append(d); off = true;
-          q('.x', d).onclick = function () { d.close(); }; d.onclick = function (e) { if (e.target === d) d.close(); }; d.onclose = function () { d.remove(); off = pb ? pb.getAttribute('aria-pressed') === 'true' : false; last = 0; };
-          d.showModal();
-        };
+        pic.onclick = function () { fullscreen(ci % N); };
       });
+      // foto a tutto schermo: continua a scorrere da sola, si ferma se la tocchi o ci passi sopra col mouse
+      function fullscreen(start) {
+        var data = it.map(function (li) { var im = q('img', li), h3 = q('h3', li), p = q('figcaption p', li); return { src: im ? im.currentSrc || im.src : '', alt: im ? im.alt : '', t: h3 ? h3.textContent : '', d: p ? p.textContent : '' }; });
+        var d = document.createElement('dialog'); d.className = 'fs'; d.setAttribute('aria-label', 'Foto dei lavori a tutto schermo');
+        d.innerHTML = '<div class="fs-st"><img alt=""><img alt="" class="fs-b"></div><div class="fs-cap"><span class="fs-n"></span><h3></h3><p></p></div><div class="fs-bar"><i></i></div>'
+          + '<button class="fs-x" type="button" aria-label="Chiudi">×</button><button class="fs-p" type="button" aria-label="Foto precedente"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button class="fs-nx" type="button" aria-label="Foto successiva"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><span class="fs-ps" aria-live="polite"></span>';
+        document.body.append(d);
+        var A = q('.fs-st img', d), B = q('.fs-b', d), cur = start, hold2 = 0, hovered = false, T0 = performance.now(), DUR = 3500, rf, ps = q('.fs-ps', d), bar = q('.fs-bar i', d);
+        function show(i, instant) {
+          cur = (i + N) % N; var x = data[cur];
+          B.src = x.src; B.alt = x.alt; B.classList.remove('on'); void B.offsetWidth;
+          var done = function () { A.src = x.src; A.alt = x.alt; B.classList.remove('on'); };
+          if (instant || calm) done(); else { B.classList.add('on'); setTimeout(done, 450); }
+          q('.fs-n', d).textContent = (cur + 1) + ' / ' + N; q('h3', d).textContent = x.t; q('.fs-cap p', d).textContent = x.d;
+          var nx = new Image(); nx.src = data[(cur + 1) % N].src; T0 = performance.now();
+        }
+        function paused() { return hold2 || hovered; }
+        function loop(t) { rf = requestAnimationFrame(loop); if (paused()) { T0 = t - (+bar.dataset.k || 0) * DUR; return; } var k = Math.min(1, (t - T0) / DUR); bar.dataset.k = k; bar.style.transform = 'scaleX(' + k + ')'; if (k >= 1) { bar.dataset.k = 0; show(cur + 1); } }
+        function touch(ms) { clearTimeout(hold2); hold2 = setTimeout(function () { hold2 = 0; ps.textContent = ''; d.classList.remove('stop'); }, ms || 5000); ps.textContent = 'In pausa'; d.classList.add('stop'); }
+        q('.fs-x', d).onclick = function () { d.close(); };
+        q('.fs-p', d).onclick = function (e) { e.stopPropagation(); touch(); bar.dataset.k = 0; show(cur - 1); };
+        q('.fs-nx', d).onclick = function (e) { e.stopPropagation(); touch(); bar.dataset.k = 0; show(cur + 1); };
+        var sx = null;
+        d.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') { sx = e.clientX; touch(); } });
+        d.addEventListener('pointerup', function (e) { if (sx !== null && Math.abs(e.clientX - sx) > 50) { bar.dataset.k = 0; show(cur + (e.clientX < sx ? 1 : -1)); } sx = null; });
+        d.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { hovered = true; d.classList.add('stop'); ps.textContent = 'In pausa'; clearTimeout(d.mt); d.mt = setTimeout(function () { hovered = false; d.classList.remove('stop'); ps.textContent = ''; }, 2500); } });
+        d.addEventListener('mouseleave', function () { hovered = false; d.classList.remove('stop'); ps.textContent = ''; });
+        d.onkeydown = function (e) { if (e.key === 'ArrowRight') { touch(); show(cur + 1); } if (e.key === 'ArrowLeft') { touch(); show(cur - 1); } };
+        d.onclose = function () { cancelAnimationFrame(rf); clearTimeout(hold2); d.remove(); };
+        show(start, true); d.showModal(); rf = requestAnimationFrame(loop);
+      }
+
     });
     // modulo contatti
     var f = q('.form');
