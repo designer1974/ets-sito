@@ -25,7 +25,7 @@ header('Cache-Control: no-cache, private');
 <meta property="og:url" content="<?= h($base) ?>/"><?php if ($img): ?><meta property="og:image" content="<?= h("$base/$img") ?>"><?php endif ?>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="<?= h(col($S['theme']['dark'] ?? '', '#13241b')) ?>">
-<link rel="icon" href="assets/img/favicon.png" type="image/png"><link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/img/favicon-96.png" type="image/png" sizes="96x96"><link rel="icon" href="/assets/img/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="assets/img/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ETS"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <?php if ($font): ?><link rel="preload" href="assets/fonts/<?= $font ?>.woff2" as="font" type="font/woff2" crossorigin>
