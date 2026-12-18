@@ -133,8 +133,9 @@ final class Page {
         $map = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(tv($s['address'] ?? ''));
         $d = $this->E ? ' disabled' : '';
         return '<div class="con"><div>' . $this->heading($s, $P)
-            . '<a class="tel" href="tel:+' . h($tel) . '">' . $this->t('span', $s['phone'] ?? '', "$P.phone") . '</a>'
+            . '<a class="tel" href="tel:+' . h($tel) . '" aria-label="Chiama ETS al ' . h(tv($s['phone'] ?? '')) . '"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>' . $this->t('span', $s['phone'] ?? '', "$P.phone") . '</a>'
             . '<a class="adr" href="' . h($map) . '" target="_blank" rel="noopener">' . $this->t('span', $s['address'] ?? '', "$P.address") . '</a>'
+            . (($ad = tv($s['address'] ?? '')) !== '' ? '<div class="map"><iframe src="https://maps.google.com/maps?q=' . rawurlencode('ETS Srls, ' . $ad) . '&amp;hl=it&amp;z=16&amp;output=embed" title="Mappa: dove si trova ETS Srls" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><a class="btn line map-go" href="' . h($map) . '" target="_blank" rel="noopener">Indicazioni stradali</a></div>' : '')
             . (($z = trim((string)($this->S['seo']['areas'] ?? ''))) !== '' ? '<p class="zone"><b>Zone servite:</b> ' . h($z) . '.</p>' : '')
             . '<ul class="mails"' . $this->list("$P.items") . ">$o</ul></div>"
             . '<form class="form" method="post" action="contatto.php" novalidate><p class="msg" role="status" hidden></p>'
