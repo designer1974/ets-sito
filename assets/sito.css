@@ -186,3 +186,6 @@ details[open] .q::after{transform:translateY(3px) rotate(225deg)}
  .ctl{left:var(--pad);right:auto;bottom:22px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#site *{animation:none!important;transition:none!important}}
+
+.to-edit{position:fixed;right:14px;top:86px;z-index:40;display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border:1px solid #ffffff80;border-radius:999px;background:linear-gradient(180deg,#ffffff40,#ffffff00 55%),#1f8a3b;color:#fff;font:700 15px/1 Figtree,Arial,sans-serif;text-decoration:none;box-shadow:0 6px 20px #0005}
+.to-edit:focus-visible{outline:3px solid #ffc94d;outline-offset:2px}

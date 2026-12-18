@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/inc/lib.php'; require __DIR__ . '/inc/render.php';
 headers_sec();
-$edit = is_admin() && !isset($_GET['anteprima']);
+$admin = is_admin(); $edit = $admin && isset($_GET['modifica']);
 $S = site_state(); $P = new Page($S, $edit); $seo = $S['seo']; $base = base_url();
 $font = ['montserrat' => 'montserrat', 'archivo' => 'archivo', 'figtree' => 'figtree', 'manrope' => 'manrope', 'fraunces' => 'fraunces', 'malt' => 'malt-700'][$S['theme']['head'] ?? ''] ?? '';
 $img = img($seo['image'] ?? ''); $index = !empty($seo['index']) && !$edit;
@@ -35,6 +35,8 @@ header('Cache-Control: no-cache, private');
 <body<?= $edit ? ' class="editing"' : '' ?>>
 <div id="site" style="<?= h($P->vars()) ?>"><?= $P->html() ?></div>
 <script src="<?= ver('assets/sito.js') ?>"></script>
+<?php if ($admin && !$edit): ?><a class="to-edit" href="./?modifica">Modifica il sito</a>
+<?php endif ?>
 <?php if ($edit): ?>
 <script type="application/json" id="stato"><?= json_encode(['s' => $S, 'csrf' => csrf()], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
 <script src="assets/sortable.min.js"></script><script src="<?= ver('assets/editor.js') ?>"></script>

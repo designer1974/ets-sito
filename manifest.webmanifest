@@ -13,5 +13,5 @@
     {"src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png"},
     {"src": "assets/img/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
-  "shortcuts": [{"name": "Modifica il sito", "url": "/login.php", "icons": [{"src": "assets/img/icon-192.png", "sizes": "192x192"}]}]
+  "shortcuts": [{"name": "Modifica il sito", "url": "/login.php?modifica", "icons": [{"src": "assets/img/icon-192.png", "sizes": "192x192"}]}]
 }

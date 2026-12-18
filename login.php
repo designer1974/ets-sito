@@ -3,7 +3,7 @@ require __DIR__ . '/inc/lib.php';
 headers_sec(); header('Cache-Control: no-store'); header('X-Robots-Tag: noindex');
 start_session();
 if (isset($_GET['esci'])) { if (csrf_ok((string)$_GET['esci'])) { $_SESSION = []; session_destroy(); } header('Location: login.php'); exit; }
-if (is_admin()) { header('Location: ./'); exit; }
+if (is_admin()) { header('Location: ./?modifica'); exit; }
 $u = read_json('accesso'); $err = '';
 $tok = is_string($_REQUEST['attiva'] ?? null) ? $_REQUEST['attiva'] : '';
 $setup = empty($u['hash']) && !empty($u['attiva']) && $tok !== '' && hash_equals($u['attiva'], hash('sha256', $tok));
@@ -13,9 +13,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif ($setup) {
         if (!preg_match('/^[\w.@-]{3,60}$/', $n)) $err = 'Il nome utente deve avere almeno 3 lettere, senza spazi.';
         elseif (mb_strlen($p) < 10) $err = 'La password deve avere almeno 10 caratteri.';
-        else { $u = ['utente' => $n, 'hash' => password_hash($p, PASSWORD_DEFAULT)]; write_json('accesso', $u); login_ok($u); header('Location: ./'); exit; }
+        else { $u = ['utente' => $n, 'hash' => password_hash($p, PASSWORD_DEFAULT)]; write_json('accesso', $u); login_ok($u); header('Location: ./?modifica'); exit; }
     } elseif (!throttle('login', 8, 900)) $err = 'Troppi tentativi. Riprova tra 15 minuti.';
-    elseif (!empty($u['hash']) && password_verify($p, $u['hash']) && strcasecmp($n, $u['utente']) === 0) { login_ok($u); header('Location: ./'); exit; }
+    elseif (!empty($u['hash']) && password_verify($p, $u['hash']) && strcasecmp($n, $u['utente']) === 0) { login_ok($u); header('Location: ./?modifica'); exit; }
     else $err = 'Nome utente o password non corretti.';
 }
 ?><!DOCTYPE html>

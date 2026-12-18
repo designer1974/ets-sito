@@ -305,7 +305,7 @@
   sheet = el('aside', 'ed ed-sheet', '<header><h2></h2><button aria-label="Chiudi">' + ic('x') + '</button></header><div class="ed-body"></div>'); sheet.hidden = true; body = $('.ed-body', sheet);
   var bar = el('nav', 'ed ed-bar', [['sfondo', 'bg', 'Sfondo'], ['menu', 'menu', 'Menu'], ['stile', 'style', 'Stile'], ['sezioni', 'sec', 'Sezioni'], ['google', 'g', 'Google'], ['altro', 'more', 'Altro']].map(function (x) { return '<button data-p="' + x[0] + '" aria-expanded="false">' + ic(x[1]) + x[2] + '</button>'; }).join('')); bar.setAttribute('aria-label', 'Strumenti');
   document.body.append(top, f, sheet, bar);
-  $('.un').onclick = function () { jump(-1); }; $('.re').onclick = function () { jump(1); }; $('.pub').onclick = publish; $('.vw').onclick = function () { window.open('./?anteprima', '_blank'); };
+  $('.un').onclick = function () { jump(-1); }; $('.re').onclick = function () { jump(1); }; $('.pub').onclick = publish; $('.vw').onclick = function () { window.open('./', '_blank'); };
   $('header button', sheet).onclick = shut; bar.onclick = function (e) { var b = e.target.closest('[data-p]'); if (!b) return; panel && panel.n === b.dataset.p ? shut() : open({ n: b.dataset.p }); if (b.dataset.p === 'sfondo' && panel) scrollTo(0, 0); };
   f.onmousedown = function (e) { if (e.target.closest('button')) e.preventDefault(); };
   f.onclick = function (e) {
