@@ -1,0 +1,13 @@
+<?php
+$p=json_decode(file_get_contents(__DIR__.'/lavori-dati.txt'),true);
+$f=getenv('HOME').'/domains/ets-data/sito.json'; $s=json_decode(file_get_contents($f),true);
+copy($f, dirname($f).'/versioni/'.date('Ymd-His').'.json');
+$s['sections']=array_values(array_filter($s['sections'],fn($x)=>($x['anchor']??'')!=='lavori'));
+$i=0; foreach($s['sections'] as $k=>$x) if($x['type']==='services') $i=$k+1;
+array_splice($s['sections'],$i,0,[$p['sec']]);
+foreach($p['seo'] as $k=>$v) $s['seo'][$k]=$v;
+$L=array_values(array_filter($s['header']['links'],fn($l)=>$l['href']!=='#lavori'));
+$j=0; foreach($L as $k=>$l) if($l['href']==='#servizi') $j=$k+1;
+array_splice($L,$j,0,[['text'=>'Lavori','href'=>'#lavori']]); $s['header']['links']=$L;
+$t=$f.'.t'; file_put_contents($t,json_encode($s,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRETTY_PRINT)); rename($t,$f); chmod($f,0600);
+foreach($s['sections'] as $x) echo $x['type'],' ';
