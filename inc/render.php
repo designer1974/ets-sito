@@ -59,8 +59,9 @@ final class Page {
     private function hero(): string {
         $H = $this->S['hero']; $m = $H['mode'] ?? 'photo'; $bg = '';
         $sl = array_values(array_filter(array_map('img', $H['slides'] ?? [])));
-        if ($m === 'video' && img($H['video'] ?? '')) {
-            $bg = '<video autoplay muted loop playsinline preload="metadata" poster="' . h(img($H['poster'] ?? '')) . '"><source src="' . h(img($H['video'])) . '"></video>';
+        $vl = array_values(array_filter(array_map('img', is_array($H['videos'] ?? null) && $H['videos'] ? $H['videos'] : [$H['video'] ?? ''])));
+        if ($m === 'video' && $vl) {
+            $bg = '<video autoplay muted playsinline preload="auto"' . (count($vl) > 1 ? ' data-videos="' . h(json_encode($vl)) . '"' : ' loop') . ' poster="' . h(is_file(ROOT . '/' . ($pw = preg_replace('/\.\w+$/', '.webp', $vl[0]))) ? $pw : img($H['poster'] ?? '')) . '" src="' . h($vl[0]) . '"></video>';
         } elseif ($m === 'slider' && $sl) {
             foreach ($sl as $k => $u) $bg .= '<img class="slide' . ($k ? '' : ' on') . '" ' . ($k && !$this->E ? 'data-src' : 'src') . '="' . h($u) . '" alt=""' . ($k ? '' : ' fetchpriority="high"') . '>';
         } elseif ($u = img($H['photo'] ?? '')) $bg = '<img class="slide on" src="' . h($u) . '" alt="" fetchpriority="high">';
@@ -68,7 +69,7 @@ final class Page {
         $dots = '';
         if ($m === 'slider' && $n > 1) { for ($k = 0; $k < $n; $k++) $dots .= '<button type="button" aria-label="Foto ' . ($k + 1) . " di $n\"" . ($k ? '' : ' aria-current="true"') . '></button>'; $dots = "<div class=\"dots\">$dots</div>"; }
         $pause = ($m === 'video' || $dots) ? '<button class="pause" type="button" aria-pressed="false" aria-label="Ferma lo sfondo in movimento"></button>' : '';
-        return '<section class="hero" id="inizio" style="--sh:' . $sh . '" data-seconds="' . max(3, min(20, (int)($H['seconds'] ?? 6))) . '"' . ($this->E ? ' data-hero' : '') . '><div class="bg" aria-hidden="true">' . $bg . '</div><div class="in">'
+        return '<section class="hero" id="inizio" style="--sh:' . $sh . ';--op:' . max(10, min(100, (int)($H['opacity'] ?? 100))) / 100 . '" data-seconds="' . max(3, min(20, (int)($H['seconds'] ?? 6))) . '"' . ($this->E ? ' data-hero' : '') . '><div class="bg" aria-hidden="true">' . $bg . '</div><div class="in">'
             . $this->t('h1', $H['title'] ?? '', 'hero.title') . $this->t('p', $H['text'] ?? '', 'hero.text', 'lead')
             . '<div class="ctas">' . $this->link($H['cta'] ?? [], 'hero.cta', 'btn sun') . $this->link($H['cta2'] ?? [], 'hero.cta2', 'btn line') . '</div></div><div class="ctl">' . $dots . $pause . '</div></section>';
     }

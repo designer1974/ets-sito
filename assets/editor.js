@@ -160,8 +160,9 @@
   });
   site.addEventListener('paste', function (e) { if (cur) { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); } });
 
+  function vids() { var H = S.hero; if (!Array.isArray(H.videos) || !H.videos.length) H.videos = H.video ? [H.video] : []; return H.videos; }
   function heroAdd(f) {
-    var H = S.hero; if (isVid(f)) { H.video = f; H.mode = 'video'; H.poster = ''; }
+    var H = S.hero; if (isVid(f)) { vids(); if (H.videos.indexOf(f) < 0) H.videos.push(f); H.video = H.videos[0]; H.mode = 'video'; }
     else if (H.mode === 'photo') H.photo = f; else { H.slides.push(f); H.mode = 'slider'; }
     commit(); if (panel && panel.n === 'sfondo') open(panel, true);
   }
@@ -209,8 +210,14 @@
         var g = grid(H.slides, { del: function (f, k, ask) { if (ask) return H.slides.length > 1; H.slides.splice(k, 1); commit(); open(panel, true); } });
         new Sortable(g, { animation: 160, delay: 120, delayOnTouchOnly: true, onEnd: function (e) { move(H.slides, e.oldIndex, e.newIndex); commit(); } });
         btn('Aggiungi foto', function () { pick('image', true, heroAdd); }, 'f'); range('Durata di ogni foto', 'hero.seconds', 3, 20, ' secondi');
-      } else if (H.mode === 'video') { grid([H.video], {}); btn('Carica un video', function () { pick('video', false, heroAdd); }, 'f'); para('MP4 o WebM, fino a 80 MB. Meglio breve, 10 o 20 secondi: la pagina si apre più veloce.'); }
+      } else if (H.mode === 'video') {
+        vids(); h3('Video in fila'); para('Partono uno dopo l\'altro e poi ricominciano. Trascina per cambiare ordine.');
+        var gv = grid(H.videos, { del: function (f, k, ask) { if (ask) return H.videos.length > 1; H.videos.splice(k, 1); H.video = H.videos[0]; commit(); open(panel, true); } });
+        new Sortable(gv, { animation: 160, delay: 120, delayOnTouchOnly: true, onEnd: function (e) { move(H.videos, e.oldIndex, e.newIndex); H.video = H.videos[0]; commit(); } });
+        btn('Carica un video', function () { pick('video', false, heroAdd); }, 'f'); para('MP4 o WebM, fino a 80 MB. Meglio breve, 10 o 20 secondi: la pagina si apre più veloce.'); }
       else { para('Slideshow e video sono spenti: si vede una sola foto.'); grid([H.photo], {}); btn('Cambia foto', function () { pick('image', false, heroAdd); }, 'f'); }
+      if (S.hero.opacity == null) S.hero.opacity = 100;
+      range('Opacità ' + (H.mode === 'video' ? 'del video' : H.mode === 'slider' ? 'delle foto' : 'della foto'), 'hero.opacity', 10, 100, '%', function (v) { $('.hero', site).style.setProperty('--op', v / 100); });
       range('Ombra sotto il testo', 'hero.shade', 0, 90, '%', function (v) { $('.hero', site).style.setProperty('--sh', v / 100); });
       library(H.mode === 'video' ? 'video' : 'image', heroAdd);
     }],
