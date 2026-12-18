@@ -152,7 +152,8 @@ details[open] .q::after{transform:translateY(3px) rotate(225deg)}
 .lb .x{position:absolute;top:12px;right:12px;width:48px;height:48px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:28px;line-height:1;cursor:pointer}
 @media (min-width:700px){.gal>li{flex-basis:calc((100% - 2*var(--pad) - 28px)/2)}}
 @media (min-width:1100px){.gal>li{flex-basis:calc((100% - 2*var(--pad) - 56px)/3)}}
-body.editing .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));overflow:visible}
+body.editing .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,240px),1fr));overflow:visible}
+body.editing .gal figcaption{padding:12px 14px 16px}body.editing .gal h3{font-size:1.05rem}body.editing .gal figcaption p{font-size:.9em}
 @media (prefers-reduced-motion:reduce){#site .gal .pic img{transition:none}}
 .call{display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between}
 .con{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,96px);align-items:start}

@@ -89,7 +89,7 @@
     var list = [].slice.call(files); if (!list.length) return;
     list.reduce(function (q, f, i) {
       return q.then(function () { toast('Carico ' + (list.length > 1 ? i + 1 + ' di ' + list.length : f.name) + '…'); var d = new FormData(); d.append('file', f); return api('upload', null, d).then(function (r) { media = null; done(r.f, !!r.video); }); });
-    }, Promise.resolve()).then(function () { toast('Caricato.'); }).catch(fail);
+    }, Promise.resolve()).then(function () { toast('Caricato. Quando hai finito tocca Pubblica.'); }).catch(fail);
   }
   function pick(kind, multi, done) { var i = el('input'); i.type = 'file'; i.accept = kind === 'video' ? 'video/mp4,video/webm' : 'image/*'; i.multiple = !!multi; i.onchange = function () { upload(i.files, done); }; i.click(); }
   function isVid(f) { return /\.(mp4|webm)$/.test(f); }
@@ -140,7 +140,7 @@
       });
       new Sortable(n, { handle: '.e-it .grab', draggable: '[data-i]', animation: 180, onEnd: function (e) { if (e.oldDraggableIndex !== e.newDraggableIndex) { blur(); move(arr, e.oldDraggableIndex, e.newDraggableIndex); commit(); } } });
       var ty = S.sections[+p.split('.')[1]].type, add = el('button', 'e-add', ty === 'gallery' ? 'Aggiungi foto' : 'Aggiungi'); add.type = 'button';
-      add.onclick = function () { blur(); if (!get(p)) set(p, []); if (ty === 'gallery') return pick('image', true, function (f) { get(p).push({ image: f, title: 'Nuovo lavoro', text: 'Descrivi il lavoro in una frase.' }); commit(); }); get(p).push(clone(NEW[ty])); commit(); };
+      add.onclick = function () { blur(); if (!get(p)) set(p, []); if (ty === 'gallery') return pick('image', true, function (f, v) { if (v) return toast('Qui servono foto, non video.', true); get(p).unshift({ image: f, title: 'Nuovo lavoro', text: 'Descrivi il lavoro in una frase.' }); commit(); toast('Foto aggiunta per prima nello slider. Scrivi titolo e descrizione, poi tocca Pubblica.'); }); get(p).push(clone(NEW[ty])); commit(); };
       n.after(add);
     });
   }

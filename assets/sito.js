@@ -64,18 +64,19 @@
     if (p) { p.onclick = function () { set(!stop); }; set(stop); }
     // lavori realizzati: slider con frecce, scorrimento automatico e foto a tutto schermo
     all('.s-gallery').forEach(function (sec) {
-      var g = q('.gal', sec), it = all('.gal > li', sec), n = q('.car-n', sec), pv = q('.prev', sec), nx = q('.next', sec), pb = q('.car-p', sec), tm, off = calm, k = 0;
+      var g = q('.gal', sec), it = all('.gal > li', sec), n = q('.car-n', sec), pv = q('.prev', sec), nx = q('.next', sec), pb = q('.car-p', sec), tm, off = false, k = 0, rest, fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
       if (!g || !it.length) return;
       function idx() { var x = g.scrollLeft + 4, best = 0; it.forEach(function (li, i) { if (li.offsetLeft - g.offsetLeft - parseFloat(getComputedStyle(g).paddingLeft) <= x) best = i; }); return best; }
       function upd() { k = idx(); if (n) n.textContent = (k + 1) + ' / ' + it.length; if (pv) pv.disabled = g.scrollLeft < 4; if (nx) nx.disabled = g.scrollLeft + g.clientWidth >= g.scrollWidth - 4; }
       function to(i) { var li = it[(i + it.length) % it.length]; g.scrollTo({ left: li.offsetLeft - g.offsetLeft - parseFloat(getComputedStyle(g).paddingLeft), behavior: calm ? 'auto' : 'smooth' }); }
       function step() { var end = g.scrollLeft + g.clientWidth >= g.scrollWidth - 4; to(end ? 0 : k + 1); }
-      function play() { clearInterval(tm); if (!off && !ed) tm = setInterval(function () { if (!document.hidden && !sec.matches(':hover') && !sec.contains(document.activeElement)) step(); }, 5000); }
+      function play() { clearInterval(tm); if (!off && !ed) tm = setInterval(function () { if (!document.hidden && !rest && !(fine && sec.matches(':hover')) && !(fine && sec.contains(document.activeElement))) step(); }, 5000); }
       function pause(x) { off = x; if (pb) { pb.setAttribute('aria-pressed', x); pb.textContent = x ? 'Avvia' : 'Pausa'; } x ? clearInterval(tm) : play(); }
       var st; g.addEventListener('scroll', function () { clearTimeout(st); st = setTimeout(upd, 60); }, { passive: true });
       if (pv) pv.onclick = function () { to(k - 1); }; if (nx) nx.onclick = function () { to(k + 1); };
       if (pb) pb.onclick = function () { pause(!off); };
-      g.addEventListener('touchstart', function () { pause(true); }, { passive: true });
+      g.addEventListener('touchstart', function () { clearTimeout(rest); rest = setTimeout(function () { rest = 0; }, 8000); }, { passive: true });
+      g.addEventListener('touchend', function () { clearTimeout(rest); rest = setTimeout(function () { rest = 0; }, 8000); }, { passive: true });
       g.onkeydown = function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); to(k + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); to(k - 1); } };
       if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { en[0].isIntersecting ? play() : clearInterval(tm); }).observe(sec); else play();
       pause(off); upd();
@@ -110,10 +111,17 @@
   var ask, ib = document.querySelector('.inst'), ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
-  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; if (ib) ib.hidden = false; });
-  if (ib && !standalone) ib.hidden = false;
+  function memo(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  // app già installata: non chiedere più di installarla
+  var installed = standalone || !!memo('ets-app-ok');
+  function gotApp() { installed = true; memo('ets-app-ok', Date.now()); if (ib) ib.hidden = true; var c = document.querySelector('.ip'); if (c) c.remove(); }
+  if (standalone) gotApp();
+  addEventListener('appinstalled', gotApp);
+  if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(function (a) { if (a && a.length) gotApp(); }).catch(function () {});
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; if (ib && !installed) ib.hidden = false; });
+  if (ib && !installed) ib.hidden = false;
   window.etsInstall = function () {
-    if (ask) { ask.prompt(); ask.userChoice.then(function () { ask = null; }); return; }
+    if (ask) { ask.prompt(); ask.userChoice.then(function (r) { ask = null; if (r && r.outcome === 'accepted') gotApp(); }); return; }
     var d = document.createElement('dialog'); d.className = 'inst-d';
     d.innerHTML = '<h2>Installa l\'app ETS</h2>' + (ios ? '<ol><li>Apri questa pagina con <b>Safari</b>.</li><li>Tocca il pulsante <b>Condividi</b> (il quadrato con la freccia in su).</li><li>Scegli <b>Aggiungi alla schermata Home</b>.</li></ol>' : '<ol><li>Apri il menu del browser (i tre puntini).</li><li>Scegli <b>Installa app</b> oppure <b>Aggiungi a schermata Home</b>.</li></ol>') + '<button type="button">Ho capito</button>';
     (document.getElementById('site') || document.body).append(d); d.querySelector('button').onclick = function () { d.close(); d.remove(); }; d.showModal();
@@ -134,11 +142,11 @@
   var cc = document.querySelector('.cc-open'); if (cc) cc.onclick = function () { askCookies(); };
   // invito a installare l'app
   function invite() {
-    if (editing || standalone || !(ask || ios || /android/i.test(navigator.userAgent))) return;
+    if (editing || installed || !(ask || ios || /android/i.test(navigator.userAgent))) return;
     var no = +mem('ets-app-no') || 0; if (Date.now() - no < 14 * 864e5) return;
     var c = card('ip', '<img src="assets/img/icon-192.png" alt=""><b>Installa l\'app ETS</b><p>Contatti, assistenza e WhatsApp a portata di tocco, dalla schermata Home.</p><div class="row2"><button type="button">Non ora</button><button type="button" class="ok">Installa</button></div>');
     c.setAttribute('aria-label', 'Installa l\'app');
-    var b = c.querySelectorAll('button'); b[0].onclick = function () { mem('ets-app-no', Date.now()); c.remove(); }; b[1].onclick = function () { c.remove(); window.etsInstall(); };
+    var b = c.querySelectorAll('button'); b[0].onclick = function () { mem('ets-app-no', Date.now()); c.remove(); }; b[1].onclick = function () { c.remove(); if (!ask) mem('ets-app-no', Date.now() + 46 * 864e5); window.etsInstall(); };
   }
   function later() { setTimeout(invite, 9000); }
   if (!editing) {
