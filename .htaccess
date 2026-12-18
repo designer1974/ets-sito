@@ -5,6 +5,8 @@ AddType font/woff2 .woff2
 AddType application/manifest+json .webmanifest
 <IfModule mod_rewrite.c>
 RewriteEngine On
+RewriteCond %{HTTP_HOST} ^(ets\.devoo\.it|www\.etssrls\.com)$ [NC]
+RewriteRule ^ https://etssrls.com%{REQUEST_URI} [L,R=301]
 RewriteCond %{HTTPS} off
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
