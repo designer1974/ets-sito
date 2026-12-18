@@ -1,6 +1,6 @@
 <?php require __DIR__ . '/inc/lib.php'; headers_sec(); ?><!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Privacy e cookie | ETS Srls</title><link rel="icon" href="assets/img/favicon.png">
-<style>@font-face{font-family:Figtree;src:url(assets/fonts/figtree.woff2);font-weight:300 900}body{max-width:68ch;margin:auto;padding:40px 20px 80px;font:400 17px/1.65 Figtree,Arial,sans-serif;color:#061238}img{height:84px}h1,h2{line-height:1.15;letter-spacing:-.02em}h2{margin-top:2em}a{color:#1b7016}</style></head><body>
+<style>@font-face{font-family:Figtree;src:url(assets/fonts/figtree.woff2);font-weight:300 900}body{max-width:68ch;margin:auto;padding:40px 20px 80px;font:400 17px/1.65 Figtree,Arial,sans-serif;color:#16231b}img{height:84px}h1,h2{line-height:1.15;letter-spacing:-.02em}h2{margin-top:2em}a{color:#1b7016}</style></head><body>
 <a href="./"><img src="assets/img/logo.webp" alt="ETS Srls, torna al sito"></a>
 <h1>Privacy policy</h1>
 <p><b>Titolare del trattamento:</b> ETS Srls, Via Ugo La Malfa 33, 40026 Imola (BO), P. IVA 04253881207, <a href="mailto:info@etssrls.it">info@etssrls.it</a>.</p>

@@ -85,7 +85,7 @@ function lum(string $hex): float {
     $c = array_map(fn($x) => ($x = hexdec($x) / 255) <= .03928 ? $x / 12.92 : (($x + .055) / 1.055) ** 2.4, str_split(substr($hex, 1), 2));
     return .2126 * $c[0] + .7152 * $c[1] + .0722 * $c[2];
 }
-function ink(string $bg): string { return lum($bg) > .36 ? '#061238' : '#ffffff'; }
+function ink(string $bg): string { return lum($bg) > .36 ? '#16231b' : '#ffffff'; }
 const FONTS = [
     'montserrat' => '"Montserrat",Arial,sans-serif', 'archivo' => '"Archivo",Arial,sans-serif', 'figtree' => '"Figtree",Arial,sans-serif', 'manrope' => '"Manrope",Arial,sans-serif',
     'fraunces' => '"Fraunces",Georgia,serif', 'malt' => '"Montserrat Alternates",Arial,sans-serif', 'sistema' => 'system-ui,Arial,sans-serif',

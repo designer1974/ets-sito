@@ -23,9 +23,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <title><?= $setup ? 'Crea il tuo accesso' : 'Accedi' ?> | ETS Srls</title><link rel="icon" href="assets/img/favicon.png">
 <style>
 @font-face{font-family:Archivo;src:url(assets/fonts/archivo.woff2);font-weight:100 900;font-stretch:62% 125%}@font-face{font-family:Figtree;src:url(assets/fonts/figtree.woff2);font-weight:300 900}
-*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;align-items:center;padding:20px clamp(20px,8vw,130px);background:#0b4f8f url(assets/img/campo-solare.webp) center/cover;font:400 17px/1.5 Figtree,Arial,sans-serif;color:#061238}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;align-items:center;padding:20px clamp(20px,8vw,130px);background:#0b4f8f url(assets/img/campo-solare.webp) center/cover;font:400 17px/1.5 Figtree,Arial,sans-serif;color:#16231b}
 canvas{position:fixed;inset:0;width:100%;height:100%}
-main{position:relative;width:min(100%,410px);padding:30px 28px;background:#fff;border-radius:10px;box-shadow:0 24px 70px #030b4466}
+main{position:relative;width:min(100%,410px);padding:30px 28px;background:#fff;border-radius:10px;box-shadow:0 24px 70px #13241b66}
 img{height:92px;display:block}h1{margin:20px 0 4px;font:750 1.9rem/1.1 Archivo,Arial,sans-serif;font-stretch:112%;letter-spacing:-.025em}p{margin:0 0 20px}
 label{display:block;margin-bottom:16px;font-weight:600}input{display:block;width:100%;height:52px;margin-top:6px;padding:0 14px;border:1.5px solid #8b98ad;border-radius:6px;font:inherit;font-weight:400;color:inherit}
 .pw{position:relative}.pw input{padding-right:92px}.pw button{position:absolute;right:4px;bottom:4px;height:44px;padding:0 12px;border:0;background:none;font:600 .95rem Figtree,Arial;color:#1b7016;cursor:pointer}

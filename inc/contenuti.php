@@ -2,7 +2,7 @@
 /* Contenuti iniziali, ripresi dal sito attuale di ETS Srls. Dopo la prima pubblicazione vale il file salvato dall'editor. */
 $i = 'assets/img/';
 return [
-    'theme' => ['primary' => '#1f8a3b', 'accent' => '#3fb24a', 'dark' => '#1e2c3f', 'soft' => '#edf2f6', 'head' => 'montserrat', 'body' => 'figtree', 'size' => 100],
+    'theme' => ['primary' => '#1f8a3b', 'accent' => '#3fb24a', 'dark' => '#13241b', 'soft' => '#f2f4ec', 'head' => 'montserrat', 'body' => 'figtree', 'size' => 100],
     'seo' => [
         'title' => 'Fotovoltaico e risparmio energetico a Imola | ETS Srls',
         'desc' => 'Impianti fotovoltaici su misura a Imola: studio di fattibilità, installazione, manutenzione e pratiche. Prezzo bloccato e trasparente. Parla con Mauro.',
@@ -25,7 +25,7 @@ return [
         'cta2' => ['text' => 'Scrivi su WhatsApp', 'href' => 'https://wa.me/393474209231'],
     ],
     'sections' => [
-        ['type' => 'stats', 'anchor' => 'numeri', 'on' => true, 'bg' => '#030b44', 'items' => [
+        ['type' => 'stats', 'anchor' => 'numeri', 'on' => true, 'bg' => '#13241b', 'items' => [
             ['n' => '3.500', 'text' => 'clienti soddisfatti'], ['n' => '5.000+', 'text' => 'pannelli installati'], ['n' => '20+', 'text' => 'collaboratori esperti'],
         ]],
         ['type' => 'about', 'anchor' => 'chi-siamo', 'on' => true, 'bg' => '#ffffff', 'image' => $i . 'tetto3.webp', 'alt' => 'Pannelli fotovoltaici installati su un tetto in lamiera',
@@ -35,7 +35,7 @@ return [
                 ['title' => 'Offriamo servizi a 360 gradi', 'text' => "Per supportare i clienti nella realizzazione dell'autonomia energetica, con soluzioni personalizzate per riscaldamento, acqua calda, elettricità e climatizzazione."],
                 ['title' => 'Mauro lavora a stretto contatto', 'text' => 'Con i clienti, per definire i bisogni, garantire la fattibilità e fornire soluzioni personalizzate, con risultati adeguati e compatibili con ogni budget.'],
             ]],
-        ['type' => 'services', 'anchor' => 'servizi', 'on' => true, 'bg' => '#edf4f8', 'title' => 'I nostri servizi', 'text' => 'Il lavoro non finisce con l\'installazione: ci occupiamo dell\'impianto anche dopo.', 'items' => [
+        ['type' => 'services', 'anchor' => 'servizi', 'on' => true, 'bg' => '#f2f4ec', 'title' => 'I nostri servizi', 'text' => 'Il lavoro non finisce con l\'installazione: ci occupiamo dell\'impianto anche dopo.', 'items' => [
             ['title' => 'Manutenzione ordinaria', 'text' => "Ci occupiamo della pulizia dei pannelli, quando necessaria, e del controllo periodico dell'efficienza dell'impianto.", 'image' => $i . 'tetto1.webp', 'alt' => 'Pannelli fotovoltaici su un tetto a Imola'],
             ['title' => 'Monitoraggio costante', 'text' => "Monitoriamo costantemente l'impianto per prevenire anomalie e garantire sempre le massime prestazioni.", 'image' => $i . 'inverter.webp', 'alt' => 'Inverter e quadro elettrico di un impianto fotovoltaico'],
             ['title' => 'Gestione garanzie', 'text' => 'Gestiamo per te tutte le pratiche di garanzia in caso di componenti difettosi o danneggiati.', 'image' => $i . 'tetto2.webp', 'alt' => 'File di pannelli solari con vista sulla campagna'],
@@ -56,11 +56,11 @@ return [
             ['title' => 'Vi occupate anche delle pratiche burocratiche?', 'text' => "Sì. L'assistenza burocratica è uno dei nostri servizi."],
             ['title' => "È inclusa l'assistenza dopo l'installazione?", 'text' => "Sì. Seguiamo l'impianto con monitoraggio, manutenzione, gestione dei guasti e delle garanzie."],
         ]],
-        ['type' => 'reviews', 'anchor' => 'testimonianze', 'on' => true, 'bg' => '#edf4f8', 'title' => 'I nostri clienti soddisfatti', 'items' => [
+        ['type' => 'reviews', 'anchor' => 'testimonianze', 'on' => true, 'bg' => '#f2f4ec', 'title' => 'I nostri clienti soddisfatti', 'items' => [
             ['text' => "Dallo studio di fattibilità all'installazione finale, tutto è stato chiaro e trasparente. Prezzi bloccati, assistenza inclusa e grande attenzione al cliente. Consigliatissimi.", 'name' => ''],
             ['text' => "Dopo l'installazione ci sentiamo davvero tranquilli: monitoraggio costante, assistenza rapida e nessuna preoccupazione. Un servizio completo che fa davvero la differenza.", 'name' => ''],
         ]],
-        ['type' => 'contact', 'anchor' => 'contatti', 'on' => true, 'bg' => '#030b44', 'title' => 'Parliamo della prossima sfida solare',
+        ['type' => 'contact', 'anchor' => 'contatti', 'on' => true, 'bg' => '#13241b', 'title' => 'Parliamo della prossima sfida solare',
             'text' => 'Raccontaci che immobile hai e cosa vorresti ottenere. Ti richiamiamo noi.',
             'phone' => '347 420 9231', 'address' => 'Via Ugo La Malfa, 33, 40026 Imola BO, Italia',
             'items' => [

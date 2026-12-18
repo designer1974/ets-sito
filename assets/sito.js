@@ -26,13 +26,35 @@
     function set(x) { stop = x; p.setAttribute('aria-pressed', x); p.setAttribute('aria-label', x ? 'Avvia lo sfondo in movimento' : 'Ferma lo sfondo in movimento'); if (vid) x ? vid.pause() : vid.play().catch(function () {}); run(); }
     // testo che si nasconde per lasciar vedere lo sfondo
     var qt, ed = document.body.classList.contains('editing'), pk = q('.peek');
-    function quiet() { clearTimeout(qt); hero.classList.remove('quiet'); if (hero.dataset.hide && !calm && !ed) qt = setTimeout(function () { if (!hero.contains(document.activeElement) || document.activeElement === document.body) hero.classList.add('quiet'); }, hero.dataset.hide * 1000); }
+    function quiet() { clearTimeout(qt); hero.classList.remove('quiet', 'cue'); if (hero.dataset.hide && !calm && !ed) qt = setTimeout(function () { if (!hero.contains(document.activeElement) || document.activeElement === document.body) hero.classList.add('quiet', 'cue'); }, hero.dataset.hide * 1000); }
+    var dn = q('.down'); if (dn) dn.onclick = function (e) { e.preventDefault(); var n = hero.nextElementSibling; if (n) n.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); };
+    if (vid) vid.addEventListener('ended', function () { if (!ed) hero.classList.add('cue'); });
+    if (vid && !vid.dataset.videos) vid.addEventListener('timeupdate', function () { if (!ed && vid.duration && vid.currentTime > vid.duration - .4) hero.classList.add('cue'); });
     if (pk) pk.onclick = quiet;
-    hero.onpointerdown = function (e) { if (!e.target.closest('.ctl')) quiet(); };
+    hero.onpointerdown = function (e) { if (!e.target.closest('.ctl,.down')) quiet(); };
     hero.addEventListener('focusin', function (e) { if (!e.target.closest('.ctl')) { clearTimeout(qt); hero.classList.remove('quiet'); } });
     quiet();
     // barra del menu: vetro chiaro sopra lo sfondo, più scura scorrendo
     var top = q('.top'); window.onscroll = function () { top.classList.toggle('solid', scrollY > hero.offsetHeight - 90); }; window.onscroll();
+    // numeri che contano e barre che si riempiono
+    all('.stats').forEach(function (u) {
+      if (ed || calm || !('IntersectionObserver' in window)) return;
+      var items = all('li', u).map(function (li, k) {
+        var s = q('strong', li); if (!s) return null; var t = q('.fx', s) || s, txt = t.textContent, m = txt.match(/^(\D*)([\d.,]+)(.*)$/);
+        li.style.setProperty('--d2', k * .25 + 's');
+        if (!m) return null; var dot = /\d[.,]\d{3}/.test(m[2]), n = parseInt(m[2].replace(/\D/g, ''), 10);
+        t.textContent = m[1] + '0' + m[3]; return { t: t, n: n, a: m[1], z: m[3], dot: dot, d: k * 250 };
+      });
+      u.classList.add('run');
+      var io = new IntersectionObserver(function (en) {
+        if (!en[0].isIntersecting) return; io.disconnect(); requestAnimationFrame(function () { u.classList.add('go'); });
+        items.forEach(function (it) { if (!it) return; var t0 = performance.now() + it.d;
+          (function step(now) { var k = Math.min(1, Math.max(0, (now - t0) / 2200)), e = 1 - Math.pow(1 - k, 3), v = Math.round(it.n * e);
+            it.t.textContent = it.a + (it.dot ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : v) + it.z; if (k < 1) requestAnimationFrame(step); })(t0);
+        });
+      }, { threshold: .4 });
+      io.observe(u);
+    });
     if (vid && vid.dataset.videos) {
       var L = JSON.parse(vid.dataset.videos), vi = 0, nx = document.createElement('video'); nx.preload = 'auto'; nx.muted = true;
       vid.onended = function () { vi = (vi + 1) % L.length; vid.src = L[vi]; if (!stop) vid.play().catch(function () {}); nx.src = L[(vi + 1) % L.length]; };

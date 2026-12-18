@@ -42,7 +42,7 @@ final class Page {
 
     public function vars(): string {
         $t = $this->S['theme'] ?? [];
-        $p = col($t['primary'] ?? '', '#1b7016'); $a = col($t['accent'] ?? '', '#ffe500'); $d = col($t['dark'] ?? '', '#030b44');
+        $p = col($t['primary'] ?? '', '#1b7016'); $a = col($t['accent'] ?? '', '#ffe500'); $d = col($t['dark'] ?? '', '#13241b');
         return "--p:$p;--p-ink:" . ink($p) . ";--a:$a;--a-ink:" . ink($a) . ";--d:$d;--soft:" . col($t['soft'] ?? '', '#edf4f8')
             . ';--fh:' . (FONTS[$t['head'] ?? ''] ?? FONTS['archivo']) . ';--fb:' . (FONTS[$t['body'] ?? ''] ?? FONTS['figtree'])
             . ';--k:' . max(80, min(130, (int)($t['size'] ?? 100))) / 100;
@@ -69,7 +69,7 @@ final class Page {
         $dots = '';
         if ($m === 'slider' && $n > 1) { for ($k = 0; $k < $n; $k++) $dots .= '<button type="button" aria-label="Foto ' . ($k + 1) . " di $n\"" . ($k ? '' : ' aria-current="true"') . '></button>'; $dots = "<div class=\"dots\">$dots</div>"; }
         $pause = (!empty($H['hideText']) ? '<button class="peek" type="button">Mostra il testo</button>' : '') . (($m === 'video' || $dots) ? '<button class="pause" type="button" aria-pressed="false" aria-label="Ferma lo sfondo in movimento"></button>' : '');
-        return '<section class="hero" id="inizio" style="--sh:' . $sh . ';--op:' . max(10, min(100, (int)($H['opacity'] ?? 100))) / 100 . '"' . (!empty($H['hideText']) ? ' data-hide="' . max(3, min(30, (int)($H['hideAfter'] ?? 7))) . '"' : '') . ' data-seconds="' . max(3, min(20, (int)($H['seconds'] ?? 6))) . '"' . ($this->E ? ' data-hero' : '') . '><div class="bg" aria-hidden="true">' . $bg . '</div><div class="in">'
+        return '<section class="hero" id="inizio" style="--sh:' . $sh . ';--op:' . max(10, min(100, (int)($H['opacity'] ?? 100))) / 100 . '"' . (!empty($H['hideText']) ? ' data-hide="' . max(3, min(30, (int)($H['hideAfter'] ?? 7))) . '"' : '') . ' data-seconds="' . max(3, min(20, (int)($H['seconds'] ?? 6))) . '"' . ($this->E ? ' data-hero' : '') . '><div class="bg" aria-hidden="true">' . $bg . '</div><a class="down" href="#chi-siamo" aria-label="Scorri giù"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a><div class="in">'
             . '<span class="energy" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' . $this->t('h1', $H['title'] ?? '', 'hero.title') . $this->t('p', $H['text'] ?? '', 'hero.text', 'lead')
             . '<div class="ctas">' . $this->link($H['cta'] ?? [], 'hero.cta', 'btn sun') . $this->link($H['cta2'] ?? [], 'hero.cta2', 'btn line') . '</div></div><div class="ctl">' . $dots . $pause . '</div></section>';
     }
@@ -87,7 +87,7 @@ final class Page {
         return '<div class="hd">' . $this->t('h2', $s['title'] ?? '', "$P.title") . $this->t('p', $s['text'] ?? '', "$P.text", 'lead') . '</div>';
     }
     private function s_stats(array $s, string $P): string {
-        $o = ''; foreach (array_values($s['items'] ?? []) as $k => $i) $o .= '<li' . $this->it($k) . '>' . $this->t('strong', $i['n'] ?? '', "$P.items.$k.n") . $this->t('span', $i['text'] ?? '', "$P.items.$k.text") . '</li>';
+        $o = ''; foreach (array_values($s['items'] ?? []) as $k => $i) $o .= '<li' . $this->it($k) . '>' . $this->t('strong', $i['n'] ?? '', "$P.items.$k.n") . $this->t('span', $i['text'] ?? '', "$P.items.$k.text") . '<span class="bar" aria-hidden="true"><i></i></span></li>';
         return '<ul class="stats"' . $this->list("$P.items") . ">$o</ul>";
     }
     private function s_about(array $s, string $P): string {
