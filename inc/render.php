@@ -241,7 +241,7 @@ final class Page {
             if ($s['type'] === 'gallery' && ($im = array_values(array_filter($s['items'] ?? [], fn($i) => img($i['image'] ?? ''))))) {
                 $g[] = ['@type' => 'ImageGallery', 'name' => tv($s['title'] ?? ''), 'description' => tv($s['text'] ?? ''), 'url' => "$base/#" . preg_replace('/[^a-z0-9-]/', '', $s['anchor'] ?? ''),
                     'image' => array_map(fn($i) => ['@type' => 'ImageObject', 'contentUrl' => "$base/" . img($i['image']), 'name' => tv($i['title'] ?? ''), 'description' => tv($i['text'] ?? ''), 'caption' => tv($i['title'] ?? ''),
-                        'creator' => ['@id' => "$base/#azienda"], 'copyrightHolder' => ['@id' => "$base/#azienda"], 'creditText' => 'ETS Srls'], $im)];
+                        'creator' => ['@type' => 'Organization', 'name' => 'ETS Srls', 'url' => "$base/"], 'copyrightHolder' => ['@type' => 'Organization', 'name' => 'ETS Srls', 'url' => "$base/"], 'creditText' => 'ETS Srls', 'copyrightNotice' => '© ' . date('Y') . ' ETS Srls', 'license' => "$base/privacy.php#foto", 'acquireLicensePage' => "$base/#contatti"], $im)];
             }
             if ($s['type'] === 'faq') $g[] = ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($i) => ['@type' => 'Question', 'name' => tv($i['title'] ?? ''), 'acceptedAnswer' => ['@type' => 'Answer', 'text' => tv($i['text'] ?? '')]], $s['items'] ?? [])];
         }
