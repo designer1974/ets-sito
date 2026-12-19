@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 final class Page {
+    private bool $sub = false;
     public function __construct(private array $S, private bool $E) {}
+    private function fix(string $u): string { return $this->sub && str_starts_with($u, '#') ? '/' . $u : $u; }
 
     private function style($v): string {
         if (!is_array($v) || empty($v['s']) || !is_array($v['s'])) return '';
@@ -26,7 +28,7 @@ final class Page {
         return "<$tag" . ($cls ? " class=\"$cls\"" : '') . $al . ($this->E ? ' data-e="' . h($path) . '"' : '') . ">$in</$tag>";
     }
     private function link(array $l, string $path, string $cls): string {
-        $u = href($l['href'] ?? '#'); $x = str_starts_with($u, 'http') ? ' target="_blank" rel="noopener"' : '';
+        $u = $this->fix(href($l['href'] ?? '#')); $x = str_starts_with($u, 'http') ? ' target="_blank" rel="noopener"' : '';
         if (tv($l['text'] ?? '') === '' && !$this->E) return '';
         return '<a class="' . $cls . '" href="' . h($u) . "\"$x" . ($this->E ? ' data-l="' . h($path) . '"' : '') . '>' . $this->t('span', $l['text'] ?? '', "$path.text") . '</a>';
     }
@@ -149,13 +151,59 @@ final class Page {
     }
     private function footer(): string {
         $F = $this->S['footer']; $bg = col($F['bg'] ?? '', '#ffffff'); $n = '';
-        foreach (array_values($this->S['header']['links'] ?? []) as $k => $l) $n .= '<li><a href="' . h(href($l['href'] ?? '#')) . '">' . h(tv($l['text'] ?? '')) . '</a></li>';
+        foreach (array_values($this->S['header']['links'] ?? []) as $k => $l) $n .= '<li><a href="' . h($this->fix(href($l['href'] ?? '#'))) . '">' . h(tv($l['text'] ?? '')) . '</a></li>';
         $so = ''; foreach (['facebook' => 'Facebook', 'instagram' => 'Instagram'] as $k => $v) if (!empty($F[$k])) $so .= '<li><a href="' . h(href($F[$k])) . "\" target=\"_blank\" rel=\"noopener\">$v</a></li>";
         $wa = preg_replace('/\D/', '', (string)($this->S['settings']['whatsapp'] ?? ''));
         return '<footer class="foot" style="--bg:' . $bg . ';--ink:' . ink($bg) . '"' . ($this->E ? ' data-foot' : '') . '><div class="wrap"><div class="fl"><img src="' . h(img($this->S['header']['logo'] ?? '')) . '" alt="" loading="lazy">'
             . $this->t('p', $F['text'] ?? '', 'footer.text') . "</div><ul>$n</ul><ul>$so<li><a href=\"privacy.php\">Privacy policy</a></li><li><a href=\"privacy.php#cookie\">Cookie policy</a></li>" . (preg_match('/^G-[A-Z0-9]{4,14}$/', (string)($this->S['seo']['ga'] ?? '')) && !$this->E ? '<li><button class="lnk cc-open" type="button">Preferenze cookie</button></li>' : '') . "<li><button class=\"inst\" type=\"button\" hidden>Installa l'app</button></li><li><a href=\"login.php\" rel=\"nofollow\">Area riservata</a></li></ul>"
+            . $this->zones()
             . '<div class="cp"><span>© ' . date('Y') . ' ETS Srls.</span> ' . $this->t('span', $F['copy'] ?? '', 'footer.copy') . '</div></div></footer>'
             . ($wa ? '<a class="wa" href="https://wa.me/' . $wa . '" target="_blank" rel="noopener" aria-label="Scrivi a ETS su WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" d="M5 27l1.700-6A11.500 11.500 0 1 1 11 25.400z"/><path fill="currentColor" d="M12.300 10c-.4-.9-1.300-.9-1.800-.3-2.200 2.500.5 6.500 3 8.700 2.500 2.200 6 3.700 7.900 1.200.6-.8.4-1.500-.2-1.900l-2-1.100c-.6-.3-1-.1-1.400.4l-.7.8c-1.700-.8-3-2-3.800-3.700l.8-.8c.4-.4.4-.8.2-1.300z"/></svg></a>' : '');
+    }
+
+    private function zones(): string {
+        $L = pages(); $c = ''; $v = '';
+        foreach ($L as $k => $x) { $a = '<li><a href="/' . h($k) . '">' . h($x['menu']) . '</a></li>'; if ($x['kind'] === 'citta') $c .= $a; else $v .= $a; }
+        return '<nav class="zones" aria-label="Zone e servizi"><div><b>Dove lavoriamo</b><ul>' . $c . '</ul></div><div><b>Servizi</b><ul>' . $v . '</ul></div></nav>';
+    }
+
+    /* pagine dedicate a città e servizi */
+    public function landing(string $slug, array $L, string $base): string {
+        $this->sub = true; $S = $this->S;
+        $con = []; foreach ($S['sections'] as $s) if (($s['type'] ?? '') === 'contact') $con = $s;
+        $tel = preg_replace('/\D/', '', tv($con['phone'] ?? '')); $telx = tv($con['phone'] ?? '');
+        if ($tel && !str_starts_with($tel, '39')) $tel = '39' . $tel;
+        $wa = preg_replace('/\D/', '', (string)($S['settings']['whatsapp'] ?? ''));
+        $gal = []; foreach ($S['sections'] as $s) if (($s['type'] ?? '') === 'gallery') foreach ($s['items'] ?? [] as $i) $gal[img($i['image'] ?? '')] = $i;
+        $hero = '<section class="hero sub" id="inizio" style="--sh:.55;--op:1"><div class="bg" aria-hidden="true"><img class="slide on" src="' . h($L['photo']) . '" alt="" fetchpriority="high"></div><div class="in">'
+            . '<nav class="crumb" aria-label="Percorso"><a href="/">Home</a> <span aria-hidden="true">›</span> <span>' . h($L['menu']) . '</span></nav>'
+            . '<span class="energy" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><h1>' . h($L['h1']) . '</h1><p class="lead">' . h($L['lead']) . '</p>'
+            . '<div class="ctas"><a class="btn sun" href="tel:+' . h($tel) . '">Chiama ' . h($telx) . '</a>' . ($wa ? '<a class="btn line" href="https://wa.me/' . $wa . '" target="_blank" rel="noopener">Scrivi su WhatsApp</a>' : '') . '</div></div></section>';
+        $p = ''; foreach ($L['p'] as $x) $p .= '<p>' . h($x) . '</p>';
+        $li = ''; foreach ($L['list'] as $x) $li .= '<li>' . h($x) . '</li>';
+        $intro = '<section class="sec pg" id="contenuto" style="--bg:#ffffff;--ink:#000000"><div class="wrap pg-in"><div class="pg-txt">'
+            . '<h2>' . h($L['kind'] === 'citta' ? 'Il tuo impianto fotovoltaico a ' . $L['city'] : 'Come lavoriamo') . '</h2>' . $p
+            . (!empty($L['note']) ? '<p class="pg-note">' . h($L['note']) . '</p>' : '') . '</div>'
+            . '<aside class="pg-box"><h2>' . h($L['kind'] === 'citta' ? 'Cosa facciamo a ' . $L['city'] : 'Cosa comprende') . '</h2><ul class="chk">' . $li . '</ul><a class="btn sun" href="/#contatti">Chiedi un preventivo</a></aside></div></section>';
+        $f = ''; foreach ($L['pics'] as $n) { $u = F . $n . '.webp'; $i = $gal[$u] ?? []; $d = @getimagesize(ROOT . '/' . $u);
+            $f .= '<figure><img src="' . h($u) . '" alt="' . h(tv($i['alt'] ?? $i['title'] ?? $L['h1'])) . '"' . ($d ? " width=\"{$d[0]}\" height=\"{$d[1]}\"" : '') . ' loading="lazy" decoding="async"><figcaption><h3>' . h(tv($i['title'] ?? '')) . '</h3><p>' . h(tv($i['text'] ?? '')) . '</p></figcaption></figure>'; }
+        $pics = '<section class="sec on-dark" style="--bg:#13241b;--ink:#ffffff"><div class="wrap"><div class="hd"><h2>Alcuni nostri lavori</h2><p class="lead">Foto di impianti installati dal team ETS.</p></div><div class="pg-gal">' . $f . '</div><p class="pg-more"><a class="btn line" href="/#lavori">Guarda tutti i lavori</a></p></div></section>';
+        $q = ''; foreach ($L['faq'] as $k => $x) $q .= '<li><details' . ($k ? '' : ' open') . '><summary class="q"><span>' . h($x[0]) . '</span></summary><p>' . h($x[1]) . '</p></details></li>';
+        $faq = '<section class="sec" style="--bg:#edf4f8;--ink:#000000"><div class="wrap"><div class="faq"><div class="hd"><h2>Domande frequenti</h2><p class="lead">' . h($L['kind'] === 'citta' ? 'Le domande che ci fanno più spesso a ' . $L['city'] . '.' : 'Le risposte alle domande più comuni.') . '</p></div><ul>' . $q . '</ul></div></div></section>';
+        $o = ''; foreach (pages() as $k => $x) if ($k !== $slug && $x['kind'] === $L['kind']) $o .= '<li><a href="/' . h($k) . '">' . h($x['menu']) . '</a></li>';
+        $cta = '<section class="sec on-dark" style="--bg:#1b7016;--ink:#ffffff"><div class="wrap"><div class="call"><div class="hd"><h2>Parliamo del tuo impianto</h2><p class="lead">Sopralluogo, studio di fattibilità e preventivo con prezzo bloccato. Rispondiamo noi, senza call center.</p></div>'
+            . '<a class="tel" href="tel:+' . h($tel) . '"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span><span>' . h($telx) . '</span></a></div>'
+            . '<div class="pg-rel"><b>' . ($L['kind'] === 'citta' ? 'Lavoriamo anche a' : 'Altri servizi') . '</b><ul>' . $o . '</ul></div></div></section>';
+        return $this->header() . '<main id="main">' . $hero . $intro . $pics . $faq . $cta . '</main>' . $this->footer();
+    }
+    public function landingJson(string $slug, array $L, string $base): string {
+        $url = "$base/$slug"; $g = [];
+        $g[] = ['@type' => 'Service', 'name' => $L['h1'], 'description' => $L['desc'], 'url' => $url, 'image' => "$base/" . $L['photo'], 'provider' => ['@type' => 'LocalBusiness', '@id' => "$base/#azienda", 'name' => 'ETS Srls', 'url' => "$base/",
+            'telephone' => '+39 347 420 9231', 'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'Via Ugo La Malfa, 33', 'postalCode' => '40026', 'addressLocality' => 'Imola', 'addressRegion' => 'BO', 'addressCountry' => 'IT']],
+            'areaServed' => $L['kind'] === 'citta' ? ['@type' => 'City', 'name' => $L['city']] : ['@type' => 'Country', 'name' => 'Italia'], 'serviceType' => $L['menu']];
+        $g[] = ['@type' => 'BreadcrumbList', 'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => "$base/"], ['@type' => 'ListItem', 'position' => 2, 'name' => $L['menu'], 'item' => $url]]];
+        $g[] = ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($x) => ['@type' => 'Question', 'name' => $x[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $x[1]]], $L['faq'])];
+        return json_encode(['@context' => 'https://schema.org', '@graph' => $g], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
     }
 
     /* dati per Google */

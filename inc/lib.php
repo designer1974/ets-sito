@@ -90,3 +90,6 @@ const FONTS = [
     'montserrat' => '"Montserrat",Arial,sans-serif', 'archivo' => '"Archivo",Arial,sans-serif', 'figtree' => '"Figtree",Arial,sans-serif', 'manrope' => '"Manrope",Arial,sans-serif',
     'fraunces' => '"Fraunces",Georgia,serif', 'malt' => '"Montserrat Alternates",Arial,sans-serif', 'sistema' => 'system-ui,Arial,sans-serif',
 ];
+
+/* pagine di città e servizi */
+function pages(): array { static $p = null; return $p ??= require ROOT . '/inc/pagine.php'; }
