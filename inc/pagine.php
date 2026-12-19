@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 const F = 'assets/img/lavori/';
 
-return [
+$P = [
 /* ---------------- CITTÀ ---------------- */
 'fotovoltaico-imola' => [
   'kind' => 'citta', 'city' => 'Imola', 'menu' => 'Fotovoltaico Imola',
@@ -230,3 +230,14 @@ return [
   ],
 ],
 ];
+
+/* provincia delle città scritte a mano */
+foreach (['fotovoltaico-imola' => 'Bologna', 'fotovoltaico-bologna' => 'Bologna', 'fotovoltaico-castel-san-pietro-terme' => 'Bologna', 'fotovoltaico-ravenna' => 'Ravenna', 'fotovoltaico-faenza' => 'Ravenna', 'fotovoltaico-lugo' => 'Ravenna', 'fotovoltaico-forli' => 'Forlì-Cesena'] as $k => $v) { $P[$k]['prov'] = $v; $P[$k]['main'] = true; }
+$P += require __DIR__ . '/zone.php';
+$P['zone-servite'] = ['kind' => 'hub', 'menu' => 'Zone servite',
+  'title' => 'Zone servite: impianti fotovoltaici in Emilia-Romagna e in tutta Italia | ETS Srls',
+  'desc' => 'Tutti i comuni dove installiamo impianti fotovoltaici e batterie di accumulo: province di Bologna, Ravenna, Forlì-Cesena, Rimini, Ferrara e Modena. Per le aziende, tutta Italia.',
+  'h1' => 'Dove installiamo impianti fotovoltaici',
+  'lead' => 'Abbiamo sede a Imola e lavoriamo in tutta l\'Emilia-Romagna. Per le aziende, anche nel resto d\'Italia. Scegli il tuo comune.',
+  'photo' => F . 'impianto-fotovoltaico-tetto-a-falda-ets.webp'];
+return $P;

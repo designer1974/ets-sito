@@ -163,8 +163,17 @@ final class Page {
 
     private function zones(): string {
         $L = pages(); $c = ''; $v = '';
-        foreach ($L as $k => $x) { $a = '<li><a href="/' . h($k) . '">' . h($x['menu']) . '</a></li>'; if ($x['kind'] === 'citta') $c .= $a; else $v .= $a; }
-        return '<nav class="zones" aria-label="Zone e servizi"><div><b>Dove lavoriamo</b><ul>' . $c . '</ul></div><div><b>Servizi</b><ul>' . $v . '</ul></div></nav>';
+        foreach ($L as $k => $x) { $a = '<li><a href="/' . h($k) . '">' . h($x['menu']) . '</a></li>'; if ($x['kind'] === 'citta' && !empty($x['main'])) $c .= $a; elseif ($x['kind'] === 'servizio') $v .= $a; }
+        $n = count(array_filter($L, fn($x) => $x['kind'] === 'citta'));
+        return '<nav class="zones" aria-label="Zone e servizi"><div><b>Dove lavoriamo</b><ul>' . $c . '<li><a class="all" href="/zone-servite">Tutte le zone (' . $n . ' comuni) →</a></li></ul></div><div><b>Servizi</b><ul>' . $v . '</ul></div></nav>';
+    }
+    private function hub(): string {
+        $by = []; foreach (pages() as $k => $x) if ($x['kind'] === 'citta') $by[$x['prov']][$k] = $x['city'];
+        $ord = ['Bologna', 'Ravenna', 'Forlì-Cesena', 'Rimini', 'Ferrara', 'Modena']; $o = '';
+        foreach ($ord as $pr) if (!empty($by[$pr])) { asort($by[$pr]); $li = ''; foreach ($by[$pr] as $k => $c) $li .= '<li><a href="/' . h($k) . '">' . h($c) . '</a></li>';
+            $o .= '<div class="hub-p"><h2>Provincia di ' . h($pr) . ' <small>' . count($by[$pr]) . ' comuni</small></h2><ul>' . $li . '</ul></div>'; }
+        return '<section class="sec pg" id="contenuto" style="--bg:#ffffff;--ink:#000000"><div class="wrap"><div class="hub">' . $o . '</div>'
+            . '<p class="pg-note">Il tuo comune non è nell\'elenco? Chiamaci lo stesso: lavoriamo in tutta l\'Emilia-Romagna e, per le aziende, in tutta Italia.</p></div></section>';
     }
 
     /* pagine dedicate a città e servizi */
@@ -179,6 +188,7 @@ final class Page {
             . '<nav class="crumb" aria-label="Percorso"><a href="/">Home</a> <span aria-hidden="true">›</span> <span>' . h($L['menu']) . '</span></nav>'
             . '<span class="energy" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><h1>' . h($L['h1']) . '</h1><p class="lead">' . h($L['lead']) . '</p>'
             . '<div class="ctas"><a class="btn sun" href="tel:+' . h($tel) . '">Chiama ' . h($telx) . '</a>' . ($wa ? '<a class="btn line" href="https://wa.me/' . $wa . '" target="_blank" rel="noopener">Scrivi su WhatsApp</a>' : '') . '</div></div></section>';
+        if ($L['kind'] === 'hub') return $this->header() . '<main id="main">' . str_replace('<span class="energy"', '<span class="energy"', $hero) . $this->hub() . $this->ctaBand($tel, $telx, '') . '</main>' . $this->footer();
         $p = ''; foreach ($L['p'] as $x) $p .= '<p>' . h($x) . '</p>';
         $li = ''; foreach ($L['list'] as $x) $li .= '<li>' . h($x) . '</li>';
         $intro = '<section class="sec pg" id="contenuto" style="--bg:#ffffff;--ink:#000000"><div class="wrap pg-in"><div class="pg-txt">'
@@ -190,14 +200,24 @@ final class Page {
         $pics = '<section class="sec on-dark" style="--bg:#13241b;--ink:#ffffff"><div class="wrap"><div class="hd"><h2>Alcuni nostri lavori</h2><p class="lead">Foto di impianti installati dal team ETS.</p></div><div class="pg-gal">' . $f . '</div><p class="pg-more"><a class="btn line" href="/#lavori">Guarda tutti i lavori</a></p></div></section>';
         $q = ''; foreach ($L['faq'] as $k => $x) $q .= '<li><details' . ($k ? '' : ' open') . '><summary class="q"><span>' . h($x[0]) . '</span></summary><p>' . h($x[1]) . '</p></details></li>';
         $faq = '<section class="sec" style="--bg:#edf4f8;--ink:#000000"><div class="wrap"><div class="faq"><div class="hd"><h2>Domande frequenti</h2><p class="lead">' . h($L['kind'] === 'citta' ? 'Le domande che ci fanno più spesso a ' . $L['city'] . '.' : 'Le risposte alle domande più comuni.') . '</p></div><ul>' . $q . '</ul></div></div></section>';
-        $o = ''; foreach (pages() as $k => $x) if ($k !== $slug && $x['kind'] === $L['kind']) $o .= '<li><a href="/' . h($k) . '">' . h($x['menu']) . '</a></li>';
-        $cta = '<section class="sec on-dark" style="--bg:#1b7016;--ink:#ffffff"><div class="wrap"><div class="call"><div class="hd"><h2>Parliamo del tuo impianto</h2><p class="lead">Sopralluogo, studio di fattibilità e preventivo con prezzo bloccato. Rispondiamo noi, senza call center.</p></div>'
-            . '<a class="tel" href="tel:+' . h($tel) . '"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span><span>' . h($telx) . '</span></a></div>'
-            . '<div class="pg-rel"><b>' . ($L['kind'] === 'citta' ? 'Lavoriamo anche a' : 'Altri servizi') . '</b><ul>' . $o . '</ul></div></div></section>';
+        $rel = [];
+        if ($L['kind'] === 'citta') {
+            $near = $L['near'] ?? [];
+            foreach (pages() as $k => $x) if ($k !== $slug && $x['kind'] === 'citta' && in_array($x['city'], $near, true)) $rel[$k] = $x;
+            foreach (pages() as $k => $x) if ($k !== $slug && $x['kind'] === 'citta' && ($x['prov'] ?? '') === ($L['prov'] ?? '') && count($rel) < 14) $rel[$k] = $x;
+        } else foreach (pages() as $k => $x) if ($k !== $slug && $x['kind'] === 'servizio') $rel[$k] = $x;
+        $o = ''; foreach ($rel as $k => $x) $o .= '<li><a href="/' . h($k) . '">' . h($x['menu']) . '</a></li>';
+        $o .= $L['kind'] === 'citta' ? '<li><a href="/zone-servite">Tutte le zone →</a></li>' : '';
+        $cta = $this->ctaBand($tel, $telx, '<div class="pg-rel"><b>' . ($L['kind'] === 'citta' ? 'Lavoriamo anche a' : 'Altri servizi') . '</b><ul>' . $o . '</ul></div>');
         return $this->header() . '<main id="main">' . $hero . $intro . $pics . $faq . $cta . '</main>' . $this->footer();
+    }
+    private function ctaBand(string $tel, string $telx, string $extra): string {
+        return '<section class="sec on-dark" style="--bg:#1b7016;--ink:#ffffff"><div class="wrap"><div class="call"><div class="hd"><h2>Parliamo del tuo impianto</h2><p class="lead">Sopralluogo, studio di fattibilità e preventivo con prezzo bloccato. Rispondiamo noi, senza call center.</p></div>'
+            . '<a class="tel" href="tel:+' . h($tel) . '"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span><span>' . h($telx) . '</span></a></div>' . $extra . '</div></section>';
     }
     public function landingJson(string $slug, array $L, string $base): string {
         $url = "$base/$slug"; $g = [];
+        if ($L['kind'] === 'hub') { $g[] = ['@type' => 'CollectionPage', 'name' => $L['h1'], 'description' => $L['desc'], 'url' => $url, 'about' => ['@id' => "$base/#azienda"]]; $g[] = ['@type' => 'BreadcrumbList', 'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => "$base/"], ['@type' => 'ListItem', 'position' => 2, 'name' => $L['menu'], 'item' => $url]]]; return json_encode(['@context' => 'https://schema.org', '@graph' => $g], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG); }
         $g[] = ['@type' => 'Service', 'name' => $L['h1'], 'description' => $L['desc'], 'url' => $url, 'image' => "$base/" . $L['photo'], 'provider' => ['@type' => 'LocalBusiness', '@id' => "$base/#azienda", 'name' => 'ETS Srls', 'url' => "$base/",
             'telephone' => '+39 347 420 9231', 'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'Via Ugo La Malfa, 33', 'postalCode' => '40026', 'addressLocality' => 'Imola', 'addressRegion' => 'BO', 'addressCountry' => 'IT']],
             'areaServed' => $L['kind'] === 'citta' ? ['@type' => 'City', 'name' => $L['city']] : ['@type' => 'Country', 'name' => 'Italia'], 'serviceType' => $L['menu']];
