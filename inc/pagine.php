@@ -210,11 +210,11 @@ $P = [
 ],
 'quanto-costa-impianto-fotovoltaico' => [
   'kind' => 'servizio', 'menu' => 'Quanto costa il fotovoltaico',
-  'title' => 'Quanto costa un impianto fotovoltaico nel 2026: prezzi 3, 4, 6 kW e accumulo | ETS Srls',
-  'desc' => 'Prezzi medi 2026 di un impianto fotovoltaico chiavi in mano: 3 kW, 4 kW, 6 kW, batterie di accumulo, risparmio annuo e detrazione 50%. Preventivo gratuito con prezzo bloccato.',
+  'title' => 'Impianto fotovoltaico: prezzi 2026 da 5.500 € (3 kW) – Preventivo gratuito | ETS Srls',
+  'desc' => 'Quanto costa il fotovoltaico nel 2026: prezzi medi di mercato da 5.500 € per 3 kW, da 9.000 € per 6 kW, batterie da 3.000 €. Preventivo gratuito e prezzo bloccato con ETS Srls.',
   'h1' => 'Quanto costa un impianto fotovoltaico nel 2026',
   'h2' => 'Prezzi medi e cosa incide sul costo',
-  'lead' => 'I prezzi medi di mercato per potenza, il costo delle batterie e quanto si risparmia. Poi, il tuo preventivo su misura con prezzo bloccato.',
+  'lead' => 'Prezzi medi di mercato da 5.500 € per un 3 kW. Qui trovi i costi per potenza, le batterie e quanto si risparmia. Il tuo preventivo è gratuito e a prezzo bloccato.',
   'photo' => F . 'impianto-fotovoltaico-tetto-a-falda-ets.webp',
   'p' => [
     'Il prezzo di un impianto fotovoltaico dipende soprattutto da tre cose: la potenza in kW, la presenza delle batterie di accumulo e il tipo di tetto. Qui sotto trovi i prezzi medi chiavi in mano pubblicati dai comparatori di settore nel 2026, per farti un\'idea prima del preventivo.',
