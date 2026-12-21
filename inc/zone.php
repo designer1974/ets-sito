@@ -118,7 +118,7 @@ foreach ($Z as [$n, $prov, $ty, $near, $local]) {
     $out[$k] = [
         'kind' => 'citta', 'city' => $n, 'prov' => $prov, 'near' => $near, 'menu' => "Fotovoltaico $n",
         'title' => ($v ? "Fotovoltaico a $n – impianti e pannelli solari" : "Impianti fotovoltaici a $n – installazione pannelli solari") . ' | ETS Srls',
-        'desc' => "Installazione di impianti fotovoltaici a $n $pv: pannelli solari, batterie di accumulo, pratiche e manutenzione. Sopralluogo e preventivo con prezzo bloccato.",
+        'desc' => "Installazione di impianti fotovoltaici a $n $pv: pannelli solari, batterie di accumulo e manutenzione. Preventivo gratuito e prezzo bloccato: chiama ETS Srls.",
         'h1' => "Impianti fotovoltaici a $n",
         'lead' => $v ? "Pannelli solari e accumulo a $n e dintorni: progetto su misura, installazione e assistenza da un unico referente." : "Progettiamo e installiamo impianti fotovoltaici a $n, $nr, seguendoli anche dopo l'installazione.",
         'photo' => F . $pics[0] . '.webp',

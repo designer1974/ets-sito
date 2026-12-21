@@ -9,7 +9,7 @@ $P = [
 'fotovoltaico-imola' => [
   'kind' => 'citta', 'city' => 'Imola', 'menu' => 'Fotovoltaico Imola',
   'title' => 'Impianti fotovoltaici a Imola – installazione pannelli solari | ETS Srls',
-  'desc' => 'Installatore di impianti fotovoltaici a Imola: pannelli solari, batterie di accumulo, manutenzione e pratiche. Sede in Via Ugo La Malfa 33. Sopralluogo e preventivo.',
+  'desc' => 'Installatore di impianti fotovoltaici a Imola: pannelli solari, batterie di accumulo, manutenzione e pratiche. Sede in Via Ugo La Malfa 33. Sopralluogo e preventivo. Preventivo gratuito.',
   'h1' => 'Impianti fotovoltaici a Imola',
   'lead' => 'Siamo un installatore di Imola: progettiamo, montiamo e seguiamo nel tempo impianti fotovoltaici per case, condomini e aziende.',
   'photo' => F . 'impianto-fotovoltaico-casa-di-campagna-ets.webp',
@@ -29,7 +29,7 @@ $P = [
 'fotovoltaico-bologna' => [
   'kind' => 'citta', 'city' => 'Bologna', 'menu' => 'Fotovoltaico Bologna',
   'title' => 'Impianti fotovoltaici a Bologna e provincia – pannelli solari | ETS Srls',
-  'desc' => 'Installazione di impianti fotovoltaici a Bologna e provincia: pannelli solari per casa e azienda, accumulo, manutenzione. Installatore con sede a Imola. Preventivo su misura.',
+  'desc' => 'Installazione di impianti fotovoltaici a Bologna e provincia: pannelli solari per casa e azienda, accumulo, manutenzione. Installatore con sede a Imola. Preventivo gratuito.',
   'h1' => 'Impianti fotovoltaici a Bologna e provincia',
   'lead' => 'Installiamo pannelli solari e sistemi di accumulo a Bologna e in tutta la provincia, con un unico referente dal sopralluogo all\'assistenza.',
   'photo' => F . 'fotovoltaico-tetto-con-comignoli-e-antenna-ets.webp',
@@ -49,7 +49,7 @@ $P = [
 'fotovoltaico-ravenna' => [
   'kind' => 'citta', 'city' => 'Ravenna', 'menu' => 'Fotovoltaico Ravenna',
   'title' => 'Impianti fotovoltaici a Ravenna e provincia – installazione pannelli | ETS Srls',
-  'desc' => 'Pannelli solari e impianti fotovoltaici a Ravenna e provincia: case, aziende agricole, capannoni. Accumulo, pratiche e manutenzione. Chiedi un sopralluogo.',
+  'desc' => 'Pannelli solari e impianti fotovoltaici a Ravenna e provincia: case, aziende agricole, capannoni. Accumulo, pratiche e manutenzione. Preventivo gratuito.',
   'h1' => 'Impianti fotovoltaici a Ravenna e provincia',
   'lead' => 'Case di campagna, aziende agricole, capannoni: installiamo impianti fotovoltaici in tutta la provincia di Ravenna.',
   'photo' => F . 'fotovoltaico-casa-rurale-ets.webp',
@@ -69,7 +69,7 @@ $P = [
 'fotovoltaico-faenza' => [
   'kind' => 'citta', 'city' => 'Faenza', 'menu' => 'Fotovoltaico Faenza',
   'title' => 'Impianti fotovoltaici a Faenza – pannelli solari e accumulo | ETS Srls',
-  'desc' => 'Installazione di pannelli solari a Faenza: impianti fotovoltaici su misura, batterie di accumulo, pratiche e assistenza. Installatore a 20 minuti, sede a Imola.',
+  'desc' => 'Installazione di pannelli solari a Faenza: impianti fotovoltaici su misura, batterie di accumulo, pratiche e assistenza. Installatore a 20 minuti, sede a Imola. Preventivo gratuito.',
   'h1' => 'Impianti fotovoltaici a Faenza',
   'lead' => 'A circa venti minuti dalla nostra sede di Imola: progettiamo e installiamo impianti fotovoltaici a Faenza e nei dintorni.',
   'photo' => F . 'impianto-fotovoltaico-full-black-due-falde-ets.webp',
@@ -89,7 +89,7 @@ $P = [
 'fotovoltaico-lugo' => [
   'kind' => 'citta', 'city' => 'Lugo', 'menu' => 'Fotovoltaico Lugo',
   'title' => 'Impianti fotovoltaici a Lugo e Bassa Romagna | ETS Srls',
-  'desc' => 'Pannelli solari a Lugo e nella Bassa Romagna: impianti fotovoltaici per casa, azienda e campagna, accumulo e manutenzione. Sopralluogo e preventivo su misura.',
+  'desc' => 'Pannelli solari a Lugo e nella Bassa Romagna: impianti fotovoltaici per casa, azienda e campagna, accumulo e manutenzione. Preventivo gratuito.',
   'h1' => 'Impianti fotovoltaici a Lugo e nella Bassa Romagna',
   'lead' => 'Da Lugo a Bagnacavallo, da Cotignola a Massa Lombarda: impianti fotovoltaici progettati sulla tua casa e sui tuoi consumi.',
   'photo' => F . 'impianto-fotovoltaico-tetto-a-falda-ets.webp',
@@ -109,7 +109,7 @@ $P = [
 'fotovoltaico-forli' => [
   'kind' => 'citta', 'city' => 'Forlì', 'menu' => 'Fotovoltaico Forlì',
   'title' => 'Impianti fotovoltaici a Forlì e Cesena – pannelli solari | ETS Srls',
-  'desc' => 'Installazione di impianti fotovoltaici a Forlì, Cesena e provincia: pannelli solari, batterie di accumulo, pratiche e manutenzione. Preventivo trasparente e prezzo bloccato.',
+  'desc' => 'Installazione di impianti fotovoltaici a Forlì, Cesena e provincia: pannelli solari, batterie di accumulo, pratiche e manutenzione. Preventivo gratuito.',
   'h1' => 'Impianti fotovoltaici a Forlì e Cesena',
   'lead' => 'Pannelli solari e sistemi di accumulo a Forlì, Cesena e nei comuni della provincia, con preventivo chiaro e prezzo bloccato.',
   'photo' => F . 'fotovoltaico-villetta-con-giardino-ets.webp',
@@ -129,7 +129,7 @@ $P = [
 'fotovoltaico-castel-san-pietro-terme' => [
   'kind' => 'citta', 'city' => 'Castel San Pietro Terme', 'menu' => 'Fotovoltaico Castel San Pietro Terme',
   'title' => 'Impianti fotovoltaici a Castel San Pietro Terme e Dozza | ETS Srls',
-  'desc' => 'Pannelli solari a Castel San Pietro Terme, Dozza e Medicina: impianti fotovoltaici, accumulo, pratiche e manutenzione. Installatore a pochi minuti, sede a Imola.',
+  'desc' => 'Pannelli solari a Castel San Pietro Terme, Dozza e Medicina: impianti fotovoltaici, accumulo, pratiche e manutenzione. Installatore a pochi minuti, sede a Imola. Preventivo gratuito.',
   'h1' => 'Impianti fotovoltaici a Castel San Pietro Terme',
   'lead' => 'Siamo a pochi minuti: impianti fotovoltaici a Castel San Pietro Terme, Dozza, Medicina e nelle colline vicine.',
   'photo' => F . 'impianto-fotovoltaico-casa-in-collina-ets.webp',
@@ -151,7 +151,7 @@ $P = [
 'batterie-di-accumulo-fotovoltaico' => [
   'kind' => 'servizio', 'menu' => 'Batterie di accumulo',
   'title' => 'Batterie di accumulo per fotovoltaico – installazione | ETS Srls',
-  'desc' => 'Batterie di accumulo per impianti fotovoltaici: usa di sera l\'energia prodotta di giorno. Installazione con inverter ibrido, anche su impianti esistenti. Imola e tutta Italia.',
+  'desc' => 'Batterie di accumulo per impianti fotovoltaici: usa di sera l\'energia prodotta di giorno. Installazione con inverter ibrido, anche su impianti esistenti. Imola e tutta Italia. Preventivo gratuito.',
   'h1' => 'Batterie di accumulo per il fotovoltaico',
   'lead' => 'Le batterie conservano l\'energia che i pannelli producono di giorno, così la usi la sera e compri meno corrente dalla rete.',
   'photo' => F . 'inverter-ibrido-con-batterie-di-accumulo-ets.webp',
@@ -171,7 +171,7 @@ $P = [
 'manutenzione-pulizia-pannelli-fotovoltaici' => [
   'kind' => 'servizio', 'menu' => 'Manutenzione e pulizia pannelli',
   'title' => 'Manutenzione e pulizia pannelli fotovoltaici – assistenza guasti | ETS Srls',
-  'desc' => 'Manutenzione impianti fotovoltaici: pulizia pannelli solari, controllo efficienza, monitoraggio, gestione guasti e garanzie. Anche su impianti installati da altri.',
+  'desc' => 'Manutenzione impianti fotovoltaici: pulizia pannelli solari, controllo efficienza, monitoraggio, gestione guasti e garanzie. Anche su impianti installati da altri. Preventivo gratuito.',
   'h1' => 'Manutenzione e pulizia dei pannelli fotovoltaici',
   'lead' => 'Un impianto sporco o con un guasto produce meno senza che tu te ne accorga. Lo controlliamo, lo puliamo e lo rimettiamo in forma.',
   'photo' => F . 'pulizia-pannelli-fotovoltaici-ets.webp',
@@ -191,7 +191,7 @@ $P = [
 'fotovoltaico-aziende' => [
   'kind' => 'servizio', 'menu' => 'Fotovoltaico per aziende',
   'title' => 'Fotovoltaico per aziende e capannoni – impianti su misura | ETS Srls',
-  'desc' => 'Impianti fotovoltaici per aziende, negozi e capannoni: riduci i costi dell\'energia nelle ore di lavoro. Progetto su misura, installazione su lamiera, pratiche e assistenza.',
+  'desc' => 'Impianti fotovoltaici per aziende, negozi e capannoni: riduci i costi dell\'energia nelle ore di lavoro. Progetto su misura, installazione su lamiera, pratiche e assistenza. Preventivo gratuito.',
   'h1' => 'Fotovoltaico per aziende e capannoni',
   'lead' => 'Le aziende consumano soprattutto di giorno, quando i pannelli producono: per questo il fotovoltaico è uno degli investimenti più convenienti per un\'impresa.',
   'photo' => F . 'impianto-fotovoltaico-tetto-in-lamiera-ets.webp',
@@ -239,7 +239,7 @@ $P = [
 'bonus-fotovoltaico' => [
   'kind' => 'servizio', 'menu' => 'Bonus fotovoltaico',
   'title' => 'Bonus fotovoltaico 2026: detrazione 50% per pannelli e batterie | ETS Srls',
-  'desc' => 'Bonus fotovoltaico 2026: detrazione del 50% sulla prima casa e del 36% sugli altri immobili, anche per le batterie di accumulo. Cosa sapere prima di installare.',
+  'desc' => 'Bonus fotovoltaico 2026: detrazione del 50% sulla prima casa e del 36% sugli altri immobili, anche per le batterie di accumulo. Cosa sapere prima di installare. Preventivo gratuito.',
   'h1' => 'Bonus fotovoltaico: le detrazioni per pannelli e batterie',
   'lead' => 'Per chi installa nel 2026 la detrazione resta del 50% sulla prima casa. Ecco le regole principali, in parole semplici.',
   'photo' => F . 'fotovoltaico-tetto-nuovo-tegole-ets.webp',
@@ -264,7 +264,7 @@ foreach (['fotovoltaico-imola' => 'Bologna', 'fotovoltaico-bologna' => 'Bologna'
 $P += require __DIR__ . '/zone.php';
 $P['zone-servite'] = ['kind' => 'hub', 'menu' => 'Zone servite',
   'title' => 'Zone servite: impianti fotovoltaici in Emilia-Romagna e in tutta Italia | ETS Srls',
-  'desc' => 'Tutti i comuni dove installiamo impianti fotovoltaici e batterie di accumulo: province di Bologna, Ravenna, Forlì-Cesena, Rimini, Ferrara e Modena. Per le aziende, tutta Italia.',
+  'desc' => 'Tutti i comuni dove installiamo impianti fotovoltaici e batterie di accumulo: province di Bologna, Ravenna, Forlì-Cesena, Rimini, Ferrara e Modena. Per le aziende, tutta Italia. Preventivo gratuito.',
   'h1' => 'Dove installiamo impianti fotovoltaici',
   'lead' => 'Abbiamo sede a Imola e lavoriamo in tutta l\'Emilia-Romagna. Per le aziende, anche nel resto d\'Italia. Scegli il tuo comune.',
   'photo' => F . 'impianto-fotovoltaico-tetto-a-falda-ets.webp'];
