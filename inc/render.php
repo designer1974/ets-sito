@@ -192,7 +192,8 @@ final class Page {
         $p = ''; foreach ($L['p'] as $x) $p .= '<p>' . h($x) . '</p>';
         $li = ''; foreach ($L['list'] as $x) $li .= '<li>' . h($x) . '</li>';
         $intro = '<section class="sec pg" id="contenuto" style="--bg:#ffffff;--ink:#000000"><div class="wrap pg-in"><div class="pg-txt">'
-            . '<h2>' . h($L['kind'] === 'citta' ? 'Il tuo impianto fotovoltaico a ' . $L['city'] : 'Come lavoriamo') . '</h2>' . $p
+            . '<h2>' . h($L['h2'] ?? ($L['kind'] === 'citta' ? 'Il tuo impianto fotovoltaico a ' . $L['city'] : 'Come lavoriamo')) . '</h2>' . $p
+            . (!empty($L['table']) ? $this->ptable($L['table']) : '')
             . (!empty($L['note']) ? '<p class="pg-note">' . h($L['note']) . '</p>' : '') . '</div>'
             . '<aside class="pg-box"><h2>' . h($L['kind'] === 'citta' ? 'Cosa facciamo a ' . $L['city'] : 'Cosa comprende') . '</h2><ul class="chk">' . $li . '</ul><a class="btn sun" href="/#contatti">Chiedi un preventivo</a></aside></div></section>';
         $f = ''; foreach ($L['pics'] as $n) { $u = F . $n . '.webp'; $i = $gal[$u] ?? []; $d = @getimagesize(ROOT . '/' . $u);
@@ -210,6 +211,10 @@ final class Page {
         $o .= $L['kind'] === 'citta' ? '<li><a href="/zone-servite">Tutte le zone →</a></li>' : '';
         $cta = $this->ctaBand($tel, $telx, '<div class="pg-rel"><b>' . ($L['kind'] === 'citta' ? 'Lavoriamo anche a' : 'Altri servizi') . '</b><ul>' . $o . '</ul></div>');
         return $this->header() . '<main id="main">' . $hero . $intro . $pics . $faq . $cta . '</main>' . $this->footer();
+    }
+    private function ptable(array $t): string {
+        $r = ''; foreach ($t[3] as $x) $r .= '<tr><th scope="row">' . h($x[0]) . '</th><td>' . h($x[1]) . '</td><td><b>' . h($x[2]) . '</b></td></tr>';
+        return '<div class="pg-tab"><table><thead><tr><th scope="col">' . h($t[0]) . '</th><th scope="col">' . h($t[1]) . '</th><th scope="col">' . h($t[2]) . '</th></tr></thead><tbody>' . $r . '</tbody></table></div>';
     }
     private function ctaBand(string $tel, string $telx, string $extra): string {
         return '<section class="sec on-dark" style="--bg:#1b7016;--ink:#ffffff"><div class="wrap"><div class="call"><div class="hd"><h2>Parliamo del tuo impianto</h2><p class="lead">Sopralluogo, studio di fattibilità e preventivo con prezzo bloccato. Rispondiamo noi, senza call center.</p></div>'

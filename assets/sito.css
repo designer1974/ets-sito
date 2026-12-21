@@ -281,3 +281,10 @@ body.editing .map iframe{pointer-events:none}
 .hub-p a{display:inline-block;padding:8px 14px;border-radius:999px;background:#f0f5ee;color:#13241b;text-decoration:none;font-weight:600}
 .hub-p a:hover{background:var(--p);color:#fff}
 #site .foot .zones a.all{background:var(--p);color:#fff!important;font-weight:650}
+.pg-tab{margin-top:26px;overflow-x:auto;border-radius:16px;box-shadow:0 0 0 1px #0000001a}
+.pg-tab table{width:100%;border-collapse:collapse;font-size:1rem}
+.pg-tab th,.pg-tab td{padding:14px 16px;text-align:left;border-bottom:1px solid #0000000f}
+.pg-tab thead th{background:#13241b;color:#fff;font-weight:650;font-size:.9rem}
+.pg-tab tbody th{font-weight:750;white-space:nowrap}
+.pg-tab tbody tr:last-child>*{border-bottom:0}
+.pg-tab td b{color:var(--p);white-space:nowrap}
