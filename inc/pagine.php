@@ -8,9 +8,9 @@ $P = [
 /* ---------------- CITTÀ ---------------- */
 'fotovoltaico-imola' => [
   'kind' => 'citta', 'city' => 'Imola', 'menu' => 'Fotovoltaico Imola',
-  'title' => 'Installatori fotovoltaico Imola – impianti e pannelli fotovoltaici | ETS Srls',
+  'title' => 'Impianti fotovoltaici a Imola – installatori e pannelli fotovoltaici | ETS Srls',
   'desc' => 'Installatore di impianti fotovoltaici a Imola: pannelli solari, batterie di accumulo, manutenzione e pratiche. Sede in Via Ugo La Malfa 33. Sopralluogo e preventivo gratuito.',
-  'h1' => 'Installatori di impianti fotovoltaici a Imola',
+  'h1' => 'Impianti fotovoltaici a Imola',
   'lead' => 'Siamo un installatore di Imola: progettiamo, montiamo e seguiamo nel tempo impianti fotovoltaici per case, condomini e aziende.',
   'photo' => F . 'impianto-fotovoltaico-casa-di-campagna-ets.webp',
   'p' => [
