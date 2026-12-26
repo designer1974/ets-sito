@@ -12,6 +12,10 @@ if ($g('sito', 50) !== '') out(true, 'Richiesta inviata. Ti richiamiamo presto.'
 $l = ['id' => bin2hex(random_bytes(6)), 'quando' => date('c'), 'nome' => $g('nome', 100), 'telefono' => $g('telefono', 30), 'email' => $g('email', 120), 'messaggio' => $g('messaggio', 2000), 'letto' => false];
 if ($l['nome'] === '' || strlen(preg_replace('/\D/', '', $l['telefono'])) < 6 || $l['messaggio'] === '') out(false, 'Compila nome, telefono e messaggio.');
 if ($l['email'] !== '' && !filter_var($l['email'], FILTER_VALIDATE_EMAIL)) out(false, "Controlla l'indirizzo email.");
+// spam: link nel messaggio o testo in inglese tipico delle offerte automatiche. Rispondiamo "ok" ma non salviamo.
+$txt = mb_strtolower($l['nome'] . ' ' . $l['messaggio']);
+preg_match_all('/\b(the|and|you|your|website|business|seo|google\'s|dear|hello|regards|offer|services|traffic|rank)\b/', $txt, $en);
+if (preg_match('~https?://|www\.|\[url|<a ~i', $txt) || count($en[0]) >= 5) out(true, 'Richiesta inviata. Ti richiamiamo presto.');
 if (empty($_POST['privacy'])) out(false, 'Per inviare, conferma di aver letto la privacy policy.');
 if (!throttle('contatto', 5, 3600)) out(false, 'Hai già inviato più richieste. Per urgenze chiamaci al telefono.');
 $fp = fopen(DATA . '/messaggi.lock', 'c'); flock($fp, LOCK_EX);

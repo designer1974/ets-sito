@@ -65,6 +65,7 @@ try {
         $ret = $all;
         if (!empty($x['seen']) && $all) { foreach ($all as &$l) $l['letto'] = true; unset($l); write_json('messaggi', $all); }
         out(['ok' => true, 'items' => $ret]);
+    case 'stats': require ROOT . '/inc/visite.php'; out(v_stats((string)($in()['r'] ?? 'oggi')));
     case 'password':
         $x = $in(); $u = read_json('accesso');
         if (!throttle('password', 8, 900)) ko('Troppi tentativi. Riprova tra 15 minuti.');

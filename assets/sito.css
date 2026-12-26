@@ -204,6 +204,11 @@ body.editing .map iframe{pointer-events:none}
 .wa{position:fixed;right:18px;bottom:18px;z-index:25;width:58px;height:58px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(180deg,#ffffff55,#ffffff00 50%),#1aa354;border:1px solid #ffffff80;box-shadow:inset 0 -4px 10px #0003,0 6px 20px #13241b66}
 #site .wa{color:#fff}
 .wa svg{width:34px;height:34px}
+.callf{position:fixed;right:18px;bottom:88px;z-index:25;height:58px;min-width:58px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 17px;border-radius:29px;background:linear-gradient(180deg,#ffffff40,#ffffff00 50%),#0b6cb0;border:1px solid #ffffff80;box-shadow:inset 0 -4px 10px #0003,0 6px 20px #13241b66;font:700 1rem/1 var(--fb,Arial),Arial,sans-serif;text-decoration:none;animation:callp 2.6s ease-in-out 3s 3}
+#site .callf{color:#fff}.callf svg{width:24px;height:24px}
+@keyframes callp{0%,100%{box-shadow:inset 0 -4px 10px #0003,0 6px 20px #13241b66}50%{box-shadow:inset 0 -4px 10px #0003,0 0 0 10px #0b6cb033}}
+@media(prefers-reduced-motion:reduce){.callf{animation:none}}
+.editing .callf{display:none}
 
 @media(max-width:960px){
  .burger{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border:1px solid #ffffff70;border-radius:999px;background:linear-gradient(180deg,#ffffff45,#ffffff12);color:#fff;box-shadow:inset 0 1px 0 #ffffff80;font:650 1rem var(--fb);cursor:pointer}

@@ -140,11 +140,28 @@
       if (bad.length) { say(bad[0].type === 'checkbox' ? 'Per inviare, conferma di aver letto la privacy policy.' : bad[0].type === 'email' ? 'Controlla l\'indirizzo email.' : 'Compila nome, telefono e messaggio.', 1); bad[0].focus(); return; }
       var btn = q('button', f); btn.disabled = true;
       fetch(f.action, { method: 'POST', body: new FormData(f), headers: { 'X-Requested-With': 'fetch' } }).then(function (r) { return r.json(); }).then(function (r) {
-        say(r.msg, !r.ok); if (r.ok) f.reset();
+        say(r.msg, !r.ok); if (r.ok) { f.reset(); if (window.etsTrack) etsTrack('form'); }
       }).catch(function () { say('Connessione assente: il messaggio non è partito. Riprova o chiamaci.', 1); }).then(function () { btn.disabled = false; m.scrollIntoView({ block: 'center' }); });
     };
   };
   initSito();
+
+  // statistiche anonime, senza cookie (dashboard in statistiche.php)
+  (function () {
+    if (document.body.classList.contains('editing') || navigator.webdriver) return;
+    var id = Math.random().toString(36).slice(2, 12), t0 = Date.now(), vis = 0, shown = Date.now(), sent = 0, path = location.pathname, ref;
+    try { ref = sessionStorage.getItem('ets-ref'); if (ref === null) { ref = /^https?:/.test(document.referrer) && document.referrer.indexOf(location.host) < 0 ? document.referrer : ''; sessionStorage.setItem('ets-ref', ref); } } catch (e) { ref = ''; }
+    function send(o) { o.p = path; var b = JSON.stringify(o); if (!(navigator.sendBeacon && navigator.sendBeacon('/t.php', new Blob([b], { type: 'application/json' })))) fetch('/t.php', { method: 'POST', body: b, keepalive: true }).catch(function () {}); }
+    send({ k: 'v', i: id, r: document.referrer });
+    function flush() { if (document.visibilityState === 'hidden') { vis += Date.now() - shown; if (!sent && vis > 0) { sent = 1; send({ k: 'd', i: id, s: Math.round(vis / 1000) }); } } else { shown = Date.now(); } }
+    document.addEventListener('visibilitychange', flush); addEventListener('pagehide', function () { if (document.visibilityState !== 'hidden') { vis += Date.now() - shown; } if (!sent) { sent = 1; send({ k: 'd', i: id, s: Math.round(vis / 1000) }); } });
+    setInterval(function () { if (document.visibilityState === 'visible') send({ k: 'p' }); }, 30000);
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]'); if (!a) return; var h = a.getAttribute('href') || '';
+      var k = /^tel:/.test(h) ? 'tel' : /wa\.me|whatsapp/.test(h) ? 'wa' : /google\.[a-z.]+\/maps|maps\.google|maps\.app/.test(h) ? 'maps' : ''; if (k) send({ k: 'c', a: k, r: ref });
+    }, true);
+    window.etsTrack = function (a) { send({ k: 'c', a: a, r: ref }); };
+  })();
   // app installabile
   var ask, ib = document.querySelector('.inst'), ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;

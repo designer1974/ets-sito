@@ -11,6 +11,7 @@
     bg: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15.500" cy="8.500" r="1.500"/>', menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
     style: '<path d="M5 20l5-14 5 14M7 15h6M18 10v10M18 10a2 2 0 1 0 0 0"/>', sec: '<rect x="4" y="3" width="16" height="5" rx="1"/><rect x="4" y="10" width="16" height="5" rx="1"/><path d="M8 20h8M12 18v4"/>',
     g: '<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>', more: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+    st: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     l: '<path d="M4 6h16M4 12h10M4 18h13"/>', c: '<path d="M4 6h16M7 12h10M5 18h14"/>', r: '<path d="M4 6h16M10 12h10M7 18h13"/>'
   };
   function ic(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[n] + '</svg>'; }
@@ -268,6 +269,7 @@
       h3('Statistiche'); field('Codice Google Analytics', 'seo.ga', { ph: 'G-XXXXXXXXXX', hint: 'Da analytics.google.com. Ai visitatori chiediamo prima il consenso, come vuole la legge.' });
     }],
     altro: ['Messaggi e account', function () {
+      h3('Visitatori e contatti'); para('Quante persone visitano il sito e quante toccano Chiama o WhatsApp.'); btn('Apri le statistiche', function () { store(); location.href = 'statistiche.php'; });
       h3('Richieste dal sito'); var box = el('div'); box.style.cssText = 'display:grid;gap:10px'; body.append(box);
       function draw(r) {
         box.innerHTML = r.items.length ? '' : '<p>Nessuna richiesta per ora. Arrivano qui quando qualcuno compila il modulo contatti.</p>';
@@ -303,12 +305,12 @@
   function badge(n) { var b = $('.ed-bar [data-p=altro]'), i = $('i', b); if (i) i.remove(); if (n) b.append(el('i', '', n)); }
 
   /* ---- avvio ---- */
-  var top = el('div', 'ed ed-top', '<span class="ed-st" role="status"></span><button class="un" aria-label="Annulla">' + ic('undo') + '</button><button class="re" aria-label="Ripeti">' + ic('redo') + '</button><button class="vw" aria-label="Guarda il sito come un visitatore">' + ic('eye') + '<span class="lbl">Guarda il sito</span></button><button class="pub">Pubblica</button>');
+  var top = el('div', 'ed ed-top', '<span class="ed-st" role="status"></span><button class="un" aria-label="Annulla">' + ic('undo') + '</button><button class="re" aria-label="Ripeti">' + ic('redo') + '</button><button class="stt" aria-label="Visitatori e contatti">' + ic('st') + '<span class="lbl">Visitatori</span></button><button class="vw" aria-label="Guarda il sito come un visitatore">' + ic('eye') + '<span class="lbl">Guarda il sito</span></button><button class="pub">Pubblica</button>');
   var f = el('div', 'ed ed-fmt'); f.hidden = true; f.setAttribute('role', 'toolbar'); f.setAttribute('aria-label', 'Formato del testo');
   sheet = el('aside', 'ed ed-sheet', '<header><h2></h2><button aria-label="Chiudi">' + ic('x') + '</button></header><div class="ed-body"></div>'); sheet.hidden = true; body = $('.ed-body', sheet);
   var bar = el('nav', 'ed ed-bar', [['sfondo', 'bg', 'Sfondo'], ['menu', 'menu', 'Menu'], ['stile', 'style', 'Stile'], ['sezioni', 'sec', 'Sezioni'], ['google', 'g', 'Google'], ['altro', 'more', 'Altro']].map(function (x) { return '<button data-p="' + x[0] + '" aria-expanded="false">' + ic(x[1]) + x[2] + '</button>'; }).join('')); bar.setAttribute('aria-label', 'Strumenti');
   document.body.append(top, f, sheet, bar);
-  $('.un').onclick = function () { jump(-1); }; $('.re').onclick = function () { jump(1); }; $('.pub').onclick = publish; $('.vw').onclick = function () { window.open('./', '_blank'); };
+  $('.un').onclick = function () { jump(-1); }; $('.re').onclick = function () { jump(1); }; $('.pub').onclick = publish; $('.stt').onclick = function () { store(); location.href = 'statistiche.php'; }; $('.vw').onclick = function () { window.open('./', '_blank'); };
   $('header button', sheet).onclick = shut; bar.onclick = function (e) { var b = e.target.closest('[data-p]'); if (!b) return; panel && panel.n === b.dataset.p ? shut() : open({ n: b.dataset.p }); if (b.dataset.p === 'sfondo' && panel) scrollTo(0, 0); };
   f.onmousedown = function (e) { if (e.target.closest('button')) e.preventDefault(); };
   f.onclick = function (e) {
