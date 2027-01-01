@@ -93,3 +93,6 @@ const FONTS = [
 
 /* pagine di città e servizi */
 function pages(): array { static $p = null; return $p ??= require ROOT . '/inc/pagine.php'; }
+
+/* i comuni con testo generato restano sul sito ma non su Google: solo le pagine scritte a mano vanno indicizzate */
+function indexable(array $x): bool { return ($x['kind'] ?? '') !== 'citta' || !empty($x['main']); }

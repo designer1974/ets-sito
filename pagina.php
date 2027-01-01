@@ -7,7 +7,7 @@ $L = pages()[$slug] ?? null;
 if (!$L) { http_response_code(404); header('Location: /', true, 302); exit; }
 $S = site_state(); $P = new Page($S, false); $seo = $S['seo']; $base = base_url(); $url = "$base/$slug";
 $font = ['montserrat' => 'montserrat', 'archivo' => 'archivo', 'figtree' => 'figtree', 'manrope' => 'manrope', 'fraunces' => 'fraunces', 'malt' => 'malt-700'][$S['theme']['head'] ?? ''] ?? '';
-$index = !empty($seo['index']);
+$index = !empty($seo['index']); $thin = !indexable($L);
 header('Cache-Control: no-cache, private');
 $html = $P->landing($slug, $L, $base);
 ?><!DOCTYPE html>
@@ -18,7 +18,7 @@ $html = $P->landing($slug, $L, $base);
 <title><?= h($L['title']) ?></title>
 <meta name="description" content="<?= h($L['desc']) ?>">
 <meta name="geo.region" content="IT-BO"><meta name="geo.placename" content="<?= h($L['city'] ?? 'Imola') ?>">
-<meta name="robots" content="<?= $index ? 'index,follow,max-image-preview:large' : 'noindex' ?>">
+<meta name="robots" content="<?= $index && !$thin ? 'index,follow,max-image-preview:large' : 'noindex,follow' ?>">
 <link rel="canonical" href="<?= h($url) ?>">
 <meta property="og:type" content="website"><meta property="og:locale" content="it_IT"><meta property="og:site_name" content="ETS Srls">
 <meta property="og:title" content="<?= h($L['title']) ?>"><meta property="og:description" content="<?= h($L['desc']) ?>">
